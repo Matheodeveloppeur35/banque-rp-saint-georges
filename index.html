@@ -7,11 +7,139 @@
       name="description"
       content="Banque RP Saint Georges Coccinet — simulation bancaire fictive."
     />
-    <meta name="theme-color" content="#1e3a8a" />
+    <meta name="theme-color" content="#0f172a" />
     <title>Banque RP Saint Georges Coccinet</title>
+
+    <style>
+      :root {
+        font-family:
+          Arial, Helvetica, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-width: 320px;
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(30, 64, 175, 0.45),
+            transparent 34rem
+          ),
+          linear-gradient(
+            135deg,
+            #0f172a 0%,
+            #172554 50%,
+            #0f172a 100%
+          );
+      }
+
+      .page {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 1rem;
+      }
+
+      .card {
+        width: min(100%, 38rem);
+        padding: clamp(1.5rem, 5vw, 3rem);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 1.5rem;
+        background: rgba(15, 23, 42, 0.88);
+        box-shadow:
+          0 1.5rem 4rem rgba(2, 6, 23, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        text-align: center;
+      }
+
+      .logo {
+        display: grid;
+        width: 4.5rem;
+        height: 4.5rem;
+        margin: 0 auto 1.5rem;
+        place-items: center;
+        border-radius: 1.25rem;
+        color: #ffffff;
+        background: #2563eb;
+        font-size: 2rem;
+        font-weight: 700;
+        box-shadow: 0 1rem 2rem rgba(37, 99, 235, 0.3);
+      }
+
+      .eyebrow {
+        margin: 0 0 0.75rem;
+        color: #93c5fd;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #f8fafc;
+        font-size: clamp(1.75rem, 6vw, 2.75rem);
+        line-height: 1.1;
+      }
+
+      .subtitle {
+        margin: 1rem 0 0;
+        color: #cbd5e1;
+        font-size: 1.05rem;
+      }
+
+      .notice {
+        margin: 2rem 0 0;
+        padding: 1rem;
+        border: 1px solid rgba(74, 222, 128, 0.3);
+        border-radius: 0.75rem;
+        color: #bbf7d0;
+        background: rgba(22, 101, 52, 0.22);
+        line-height: 1.5;
+      }
+
+      @media (max-width: 480px) {
+        .card {
+          border-radius: 1.25rem;
+        }
+      }
+    </style>
   </head>
+
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <main class="page">
+      <section class="card" aria-labelledby="bank-title">
+        <div class="logo" aria-hidden="true">€</div>
+
+        <p class="eyebrow">Simulation bancaire fictive</p>
+
+        <h1 id="bank-title">
+          Banque RP Saint Georges Coccinet
+        </h1>
+
+        <p class="subtitle">
+          Ensemble Scolaire Saint Georges Coccinet
+        </p>
+
+        <p class="notice">
+          La version statique du site fonctionne correctement.
+          Aucun argent réel n’est utilisé.
+        </p>
+      </section>
+    </main>
   </body>
 </html>
