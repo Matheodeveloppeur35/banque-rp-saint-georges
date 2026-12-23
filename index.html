@@ -13,11 +13,12 @@
     <style>
       :root {
         font-family:
-          Arial, Helvetica, sans-serif;
+          Inter, Arial, Helvetica, sans-serif;
         color: #e2e8f0;
         background: #0f172a;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
       }
 
       * {
@@ -55,11 +56,11 @@
       }
 
       .card {
-        width: min(100%, 38rem);
+        width: min(100%, 42rem);
         padding: clamp(1.5rem, 5vw, 3rem);
         border: 1px solid rgba(148, 163, 184, 0.22);
         border-radius: 1.5rem;
-        background: rgba(15, 23, 42, 0.88);
+        background: rgba(15, 23, 42, 0.9);
         box-shadow:
           0 1.5rem 4rem rgba(2, 6, 23, 0.4),
           inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -74,9 +75,9 @@
         place-items: center;
         border-radius: 1.25rem;
         color: #ffffff;
-        background: #2563eb;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
         font-size: 2rem;
-        font-weight: 700;
+        font-weight: 800;
         box-shadow: 0 1rem 2rem rgba(37, 99, 235, 0.3);
       }
 
@@ -102,8 +103,113 @@
         font-size: 1.05rem;
       }
 
-      .notice {
-        margin: 2rem 0 0;
+      .intro {
+        margin: 1.5rem auto 0;
+        max-width: 34rem;
+        color: #cbd5e1;
+        line-height: 1.6;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+
+      button {
+        min-height: 2.8rem;
+        padding: 0.75rem 1.25rem;
+        border: 0;
+        border-radius: 0.75rem;
+        color: #ffffff;
+        background: #5865f2;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      button:hover:not(:disabled) {
+        background: #4752c4;
+        transform: translateY(-1px);
+      }
+
+      button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 3px;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.6;
+      }
+
+      .secondary-button {
+        color: #dbeafe;
+        background: #1d4ed8;
+      }
+
+      .secondary-button:hover:not(:disabled) {
+        background: #1e40af;
+      }
+
+      .status {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border: 1px solid #3b82f6;
+        border-radius: 0.75rem;
+        color: #bfdbfe;
+        background: rgba(30, 64, 175, 0.2);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .status.success {
+        border-color: #22c55e;
+        color: #bbf7d0;
+        background: rgba(22, 101, 52, 0.22);
+      }
+
+      .status.error {
+        border-color: #ef4444;
+        color: #fecaca;
+        background: rgba(127, 29, 29, 0.22);
+      }
+
+      .user-panel {
+        display: none;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        border-radius: 0.75rem;
+        background: rgba(30, 64, 175, 0.16);
+      }
+
+      .user-panel.visible {
+        display: block;
+      }
+
+      .user-name {
+        margin: 0;
+        color: #f8fafc;
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+
+      .user-id {
+        margin: 0.5rem 0 0;
+        color: #cbd5e1;
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
+      }
+
+      .fiction-notice {
+        margin-top: 1.5rem;
         padding: 1rem;
         border: 1px solid rgba(74, 222, 128, 0.3);
         border-radius: 0.75rem;
@@ -111,29 +217,24 @@
         background: rgba(22, 101, 52, 0.22);
         line-height: 1.5;
       }
-button {
-  margin-top: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border: 0;
-  border-radius: 0.75rem;
-  color: #ffffff;
-  background: #2563eb;
-  font-weight: 700;
-  cursor: pointer;
-}
 
-button:hover {
-  background: #1d4ed8;
-}
-
-button:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
-}
+      .footer {
+        margin-top: 1.5rem;
+        color: #94a3b8;
+        font-size: 0.8rem;
+      }
 
       @media (max-width: 480px) {
         .card {
           border-radius: 1.25rem;
+        }
+
+        .button-row {
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
         }
       }
     </style>
@@ -153,28 +254,247 @@ button:focus-visible {
         <p class="subtitle">
           Ensemble Scolaire Saint Georges Coccinet
         </p>
-<p class="notice" id="status-message">
-  La version statique du site fonctionne correctement.
-  Aucun argent réel n’est utilisé.
-</p>
 
-<button id="test-button" type="button">
-  Tester JavaScript
-</button>
+        <p class="intro">
+          Bienvenue sur votre espace bancaire RP. Connectez-vous avec Discord
+          pour accéder à la plateforme.
+        </p>
 
+        <div class="button-row">
+          <button id="login-button" type="button">
+            Se connecter avec Discord
+          </button>
+
+          <button
+            id="logout-button"
+            class="secondary-button"
+            type="button"
+            hidden
+          >
+            Se déconnecter
+          </button>
+        </div>
+
+        <div id="status" class="status">
+          Initialisation de la connexion…
+        </div>
+
+        <div id="user-panel" class="user-panel">
+          <p id="user-name" class="user-name"></p>
+          <p id="user-id" class="user-id"></p>
+        </div>
+
+        <div class="fiction-notice">
+          Aucun argent réel n’est utilisé. Cette plateforme est une
+          simulation bancaire fictive destinée à un jeu de rôle scolaire.
+        </div>
+
+        <p class="footer">
+          DOCUMENT FICTIF — JEU DE RÔLE SCOLAIRE
+        </p>
       </section>
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script>
-  const testButton = document.getElementById('test-button');
-  const statusMessage = document.getElementById('status-message');
+      /*
+       * Reprends exactement les mêmes valeurs que dans supabase-test.html
+       * et discord-test.html.
+       *
+       * Utilise uniquement la Project URL et la Publishable key.
+       * Ne mets jamais une clé sb_secret_ ou service_role ici.
+       */
+      const SUPABASE_URL = 'REMETS_TA_PROJECT_URL';
+      const SUPABASE_PUBLISHABLE_KEY = 'REMETS_TA_CLE_PUBLISHABLE';
 
-  testButton.addEventListener('click', () => {
-    statusMessage.textContent =
-      'JavaScript fonctionne correctement sur GitHub Pages.';
-    statusMessage.style.borderColor = 'rgba(96, 165, 250, 0.6)';
-    statusMessage.style.color = '#bfdbfe';
-  });
-</script>
+      const loginButton = document.getElementById('login-button');
+      const logoutButton = document.getElementById('logout-button');
+      const statusElement = document.getElementById('status');
+      const userPanel = document.getElementById('user-panel');
+      const userName = document.getElementById('user-name');
+      const userId = document.getElementById('user-id');
 
+      function setStatus(message, type) {
+        statusElement.textContent = message;
+        statusElement.className = `status ${type || ''}`;
+      }
+
+      function cleanOAuthUrl() {
+        if (
+          window.location.hash.includes('access_token=') ||
+          window.location.hash.includes('refresh_token=')
+        ) {
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + window.location.search,
+          );
+        }
+      }
+
+      function getDiscordName(user) {
+        const metadata = user.user_metadata || {};
+
+        return (
+          metadata.global_name ||
+          metadata.full_name ||
+          metadata.name ||
+          metadata.user_name ||
+          'Utilisateur Discord'
+        );
+      }
+
+      function displaySignedOut() {
+        loginButton.hidden = false;
+        loginButton.disabled = false;
+        logoutButton.hidden = true;
+        userPanel.classList.remove('visible');
+      }
+
+      function displaySignedIn(user) {
+        loginButton.hidden = true;
+        logoutButton.hidden = false;
+        userPanel.classList.add('visible');
+
+        userName.textContent =
+          `Connecté avec Discord : ${getDiscordName(user)}`;
+
+        userId.textContent =
+          `Identifiant Supabase : ${user.id}`;
+
+        setStatus(
+          'Connexion Discord réussie. Votre session est active.',
+          'success',
+        );
+
+        cleanOAuthUrl();
+      }
+
+      if (
+        SUPABASE_URL.includes('REMETS_') ||
+        SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
+      ) {
+        setStatus(
+          'Remplace les deux valeurs Supabase dans index.html.',
+          'error',
+        );
+
+        loginButton.disabled = true;
+      } else {
+        const { createClient } = window.supabase;
+
+        const supabase = createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY,
+          {
+            auth: {
+              flowType: 'implicit',
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true
+            }
+          },
+        );
+
+        async function displaySession() {
+          const { data, error } =
+            await supabase.auth.getSession();
+
+          if (error) {
+            setStatus(
+              `Erreur de session : ${error.message}`,
+              'error',
+            );
+
+            displaySignedOut();
+            return;
+          }
+
+          if (data.session && data.session.user) {
+            displaySignedIn(data.session.user);
+          } else {
+            setStatus(
+              'Aucune session. Cliquez sur le bouton Discord.',
+              '',
+            );
+
+            displaySignedOut();
+          }
+        }
+
+        loginButton.addEventListener('click', async () => {
+          loginButton.disabled = true;
+
+          setStatus(
+            'Redirection vers Discord…',
+            '',
+          );
+
+          const redirectTo =
+            window.location.href.split('#')[0];
+
+          const { error } =
+            await supabase.auth.signInWithOAuth({
+              provider: 'discord',
+              options: {
+                redirectTo,
+                scopes: 'identify email'
+              }
+            });
+
+          if (error) {
+            loginButton.disabled = false;
+
+            setStatus(
+              `Erreur OAuth : ${error.message}`,
+              'error',
+            );
+          }
+        });
+
+        logoutButton.addEventListener('click', async () => {
+          logoutButton.disabled = true;
+
+          const { error } =
+            await supabase.auth.signOut();
+
+          logoutButton.disabled = false;
+
+          if (error) {
+            setStatus(
+              `Erreur de déconnexion : ${error.message}`,
+              'error',
+            );
+            return;
+          }
+
+          displaySignedOut();
+
+          setStatus(
+            'Déconnexion réussie.',
+            'success',
+          );
+
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname,
+          );
+        });
+
+        supabase.auth.onAuthStateChange(
+          (_event, session) => {
+            if (session && session.user) {
+              displaySignedIn(session.user);
+            } else {
+              displaySignedOut();
+            }
+          },
+        );
+
+        displaySession();
+      }
+    </script>
   </body>
 </html>
