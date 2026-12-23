@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test du profil bancaire</title>
+    <style>
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      main {
+        width: min(100%, 40rem);
+        padding: 2rem;
+        border: 1px solid #334155;
+        border-radius: 1rem;
+        background: #1e293b;
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      pre {
+        padding: 1rem;
+        border-radius: 0.75rem;
+        background: #0f172a;
+        color: #bfdbfe;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .success {
+        color: #bbf7d0;
+      }
+
+      .error {
+        color: #fecaca;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>Test du profil bancaire</h1>
+      <p id="status">Lecture du profil en cours…</p>
+      <pre id="result"></pre>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+
+      const statusElement = document.getElementById('status');
+      const resultElement = document.getElementById('result');
+
+      const { createClient } = window.supabase;
+
+      const supabase = createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            flowType: 'implicit',
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      async function testProfile() {
+        const {
+          data: { session },
+          error: sessionError
+        } = await supabase.auth.getSession();
+
+        if (sessionError) {
+          statusElement.textContent =
+            `Erreur de session : ${sessionError.message}`;
+          statusElement.className = 'error';
+          return;
+        }
+
+        if (!session) {
+          statusElement.textContent =
+            'Aucune session Discord active. Connecte-toi d’abord sur la page principale.';
+          statusElement.className = 'error';
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('user_profiles')
+          .select('id, discord_id, discord_username, account_status, created_at')
+          .eq('id', session.user.id)
+          .maybeSingle();
+
+        if (error) {
+          statusElement.textContent =
+            `Erreur de lecture du profil : ${error.message}`;
+          statusElement.className = 'error';
+          return;
+        }
+
+        if (!data) {
+          statusElement.textContent =
+            'Session active, mais aucun profil bancaire trouvé.';
+          statusElement.className = 'error';
+          return;
+        }
+
+        statusElement.textContent =
+          'Profil bancaire lu avec succès.';
+        statusElement.className = 'success';
+
+        resultElement.textContent = JSON.stringify(data, null, 2);
+      }
+
+      testProfile();
+    </script>
+  </body>
+</html>
