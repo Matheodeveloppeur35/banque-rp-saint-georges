@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Discord — Banque RP</title>
+
+    <style>
+      :root {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(30, 64, 175, 0.45),
+            transparent 34rem
+          ),
+          #0f172a;
+      }
+
+      main {
+        width: min(100%, 38rem);
+        padding: 2rem;
+        border: 1px solid #334155;
+        border-radius: 1rem;
+        background: #1e293b;
+        text-align: center;
+        box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      button {
+        margin-top: 1rem;
+        padding: 0.8rem 1.2rem;
+        border: 0;
+        border-radius: 0.6rem;
+        color: white;
+        background: #5865f2;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.6;
+      }
+
+      #status {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border-radius: 0.6rem;
+        background: #334155;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .success {
+        color: #bbf7d0;
+        border: 1px solid #22c55e;
+      }
+
+      .error {
+        color: #fecaca;
+        border: 1px solid #ef4444;
+      }
+
+      .info {
+        color: #bfdbfe;
+        border: 1px solid #3b82f6;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>Test Discord OAuth</h1>
+      <p>Banque RP Saint Georges Coccinet</p>
+
+      <button id="login-button" type="button">
+        Se connecter avec Discord
+      </button>
+
+      <button id="logout-button" type="button" hidden>
+        Se déconnecter
+      </button>
+
+      <div id="status" class="info">
+        Initialisation du test…
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      const SUPABASE_URL = 'REMETS_TA_PROJECT_URL';
+      const SUPABASE_PUBLISHABLE_KEY = 'REMETS_TA_CLE_PUBLISHABLE';
+
+      const loginButton = document.getElementById('login-button');
+      const logoutButton = document.getElementById('logout-button');
+      const statusElement = document.getElementById('status');
+
+      function setStatus(message, type) {
+        statusElement.textContent = message;
+        statusElement.className = type;
+      }
+
+      if (
+        SUPABASE_URL.includes('REMETS_') ||
+        SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
+      ) {
+        setStatus(
+          'Renseigne les deux valeurs Supabase dans ce fichier.',
+          'error',
+        );
+      } else {
+        const { createClient } = window.supabase;
+
+        const supabase = createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY,
+          {
+            auth: {
+              flowType: 'implicit',
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true,
+            },
+          },
+        );
+
+        async function displaySession() {
+          const { data, error } = await supabase.auth.getSession();
+
+          if (error) {
+            setStatus(
+              `Erreur de session : ${error.message}`,
+              'error',
+            );
+            return;
+          }
+
+          if (data.session?.user) {
+            const user = data.session.user;
+            const metadata = user.user_metadata || {};
+            const username =
+              metadata.global_name ||
+              metadata.full_name ||
+              metadata.name ||
+              'utilisateur Discord';
+
+            setStatus(
+              `Connexion réussie avec Discord : ${username}`,
+              'success',
+            );
+
+            loginButton.hidden = true;
+            logoutButton.hidden = false;
+          } else {
+            setStatus(
+              'Aucune session. Clique sur le bouton Discord.',
+              'info',
+            );
+
+            loginButton.hidden = false;
+            logoutButton.hidden = true;
+          }
+        }
+
+        loginButton.addEventListener('click', async () => {
+          loginButton.disabled = true;
+          setStatus('Redirection vers Discord…', 'info');
+
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'discord',
+            options: {
+              redirectTo:
+                'https://matheodeveloppeur35.github.io/banque-rp-saint-georges/discord-test.html',
+              scopes: 'identify email',
+            },
+          });
+
+          if (error) {
+            loginButton.disabled = false;
+            setStatus(
+              `Erreur OAuth : ${error.message}`,
+              'error',
+            );
+          }
+        });
+
+        logoutButton.addEventListener('click', async () => {
+          const { error } = await supabase.auth.signOut();
+
+          if (error) {
+            setStatus(
+              `Erreur de déconnexion : ${error.message}`,
+              'error',
+            );
+            return;
+          }
+
+          await displaySession();
+        });
+
+        supabase.auth.onAuthStateChange((_event, session) => {
+          if (session?.user) {
+            displaySession();
+          }
+        });
+
+        displaySession();
+      }
+    </script>
+  </body>
+</html>
