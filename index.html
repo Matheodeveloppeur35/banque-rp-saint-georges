@@ -111,6 +111,25 @@
         background: rgba(22, 101, 52, 0.22);
         line-height: 1.5;
       }
+button {
+  margin-top: 1.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  background: #2563eb;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
 
       @media (max-width: 480px) {
         .card {
@@ -134,12 +153,28 @@
         <p class="subtitle">
           Ensemble Scolaire Saint Georges Coccinet
         </p>
+<p class="notice" id="status-message">
+  La version statique du site fonctionne correctement.
+  Aucun argent réel n’est utilisé.
+</p>
 
-        <p class="notice">
-          La version statique du site fonctionne correctement.
-          Aucun argent réel n’est utilisé.
-        </p>
+<button id="test-button" type="button">
+  Tester JavaScript
+</button>
+
       </section>
     </main>
+    <script>
+  const testButton = document.getElementById('test-button');
+  const statusMessage = document.getElementById('status-message');
+
+  testButton.addEventListener('click', () => {
+    statusMessage.textContent =
+      'JavaScript fonctionne correctement sur GitHub Pages.';
+    statusMessage.style.borderColor = 'rgba(96, 165, 250, 0.6)';
+    statusMessage.style.color = '#bfdbfe';
+  });
+</script>
+
   </body>
 </html>
