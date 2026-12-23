@@ -1,0 +1,24 @@
+{
+  "name": "banque-rp-saint-georges",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Application bancaire RP fictive de l'Ensemble Scolaire Saint Georges Coccinet.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.7.2",
+    "vite": "6.0.5"
+  }
+}
