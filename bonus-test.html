@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test prime de bienvenue — Banque RP</title>
+
+    <style>
+      :root {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(30, 64, 175, 0.4),
+            transparent 34rem
+          ),
+          #0f172a;
+      }
+
+      main {
+        width: min(100%, 48rem);
+        padding: 2rem;
+        border: 1px solid #334155;
+        border-radius: 1rem;
+        background: #1e293b;
+        box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.3);
+      }
+
+      h1 {
+        margin-top: 0;
+        color: #f8fafc;
+      }
+
+      h2 {
+        margin-top: 1.5rem;
+        color: #dbeafe;
+        font-size: 1.1rem;
+      }
+
+      #status,
+      #account-details,
+      #result {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #status {
+        border: 1px solid #3b82f6;
+        color: #bfdbfe;
+        background: rgba(30, 64, 175, 0.2);
+      }
+
+      #status.success {
+        border-color: #22c55e;
+        color: #bbf7d0;
+        background: rgba(22, 101, 52, 0.22);
+      }
+
+      #status.error {
+        border-color: #ef4444;
+        color: #fecaca;
+        background: rgba(127, 29, 29, 0.22);
+      }
+
+      #account-details,
+      #result {
+        background: #0f172a;
+        color: #cbd5e1;
+        white-space: pre-wrap;
+      }
+
+      button {
+        min-height: 2.8rem;
+        margin-top: 1.25rem;
+        padding: 0.75rem 1.25rem;
+        border: 0;
+        border-radius: 0.7rem;
+        color: #ffffff;
+        background: #15803d;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover:not(:disabled) {
+        background: #166534;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+
+      .warning {
+        margin-top: 1rem;
+        color: #fde68a;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>Test de la prime de bienvenue</h1>
+
+      <p>
+        Banque RP Saint Georges Coccinet
+      </p>
+
+      <div id="status">
+        Vérification de la session et du compte…
+      </div>
+
+      <div id="account-details">
+        Chargement du compte bancaire…
+      </div>
+
+      <button id="grant-button" type="button" disabled>
+        Verser la prime de 1 000 € RP
+      </button>
+
+      <p class="warning">
+        Ce bouton effectue une opération réelle dans la base Supabase.
+        Ne cliquez qu’une seule fois. La fonction serveur empêchera une
+        seconde prime.
+      </p>
+
+      <h2>Résultat technique</h2>
+
+      <pre id="result"></pre>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
+      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+
+      const statusElement =
+        document.getElementById('status');
+
+      const accountDetailsElement =
+        document.getElementById('account-details');
+
+      const resultElement =
+        document.getElementById('result');
+
+      const grantButton =
+        document.getElementById('grant-button');
+
+      let supabaseClient = null;
+      let currentAccount = null;
+
+      function setStatus(message, type = '') {
+        statusElement.textContent = message;
+        statusElement.className = type;
+      }
+
+      function formatEuros(cents) {
+        return new Intl.NumberFormat('fr-FR', {
+          style: 'currency',
+          currency: 'EUR'
+        }).format(cents / 100) + ' RP';
+      }
+
+      async function initializeBonusTest() {
+        try {
+          if (!window.supabase) {
+            throw new Error(
+              'La bibliothèque Supabase n’a pas été chargée.'
+            );
+          }
+
+          if (
+            SUPABASE_URL.includes('REMETS_') ||
+            SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
+          ) {
+            throw new Error(
+              'Les valeurs Supabase ne sont pas remplacées.'
+            );
+          }
+
+          supabaseClient =
+            window.supabase.createClient(
+              SUPABASE_URL,
+              SUPABASE_PUBLISHABLE_KEY,
+              {
+                auth: {
+                  flowType: 'implicit',
+                  persistSession: true,
+                  autoRefreshToken: true,
+                  detectSessionInUrl: true
+                }
+              }
+            );
+
+          const {
+            data: sessionData,
+            error: sessionError
+          } = await supabaseClient.auth.getSession();
+
+          if (sessionError) {
+            throw new Error(
+              `Erreur de session : ${sessionError.message}`
+            );
+          }
+
+          if (!sessionData.session?.user) {
+            throw new Error(
+              'Aucune session Discord active.'
+            );
+          }
+
+          const {
+            data: isAdmin,
+            error: adminError
+          } = await supabaseClient.rpc('is_bank_admin');
+
+          if (adminError) {
+            throw new Error(
+              `Erreur de permission : ${adminError.message}`
+            );
+          }
+
+          if (isAdmin !== true) {
+            throw new Error(
+              'Accès refusé : l’utilisateur connecté n’est pas administrateur.'
+            );
+          }
+
+          const {
+            data: accounts,
+            error: accountsError
+          } = await supabaseClient
+            .from('accounts')
+            .select(
+              [
+                'id',
+                'account_number',
+                'iban_rp',
+                'balance_cents',
+                'status',
+                'created_at'
+              ].join(',')
+            )
+            .eq(
+              'owner_user_id',
+              sessionData.session.user.id
+            )
+            .eq('status', 'active')
+            .order('created_at', {
+              ascending: false
+            })
+            .limit(1);
+
+          if (accountsError) {
+            throw new Error(
+              `Impossible de lire le compte : ${accountsError.message}`
+            );
+          }
+
+          if (!accounts || accounts.length === 0) {
+            throw new Error(
+              'Aucun compte bancaire actif trouvé pour cet utilisateur.'
+            );
+          }
+
+          currentAccount = accounts[0];
+
+          accountDetailsElement.textContent =
+            `Compte sélectionné\n\n` +
+            `Numéro : ${currentAccount.account_number}\n` +
+            `IBAN RP : ${currentAccount.iban_rp}\n` +
+            `Solde actuel : ${formatEuros(
+              currentAccount.balance_cents
+            )}\n` +
+            `Statut : ${currentAccount.status}`;
+
+          grantButton.disabled = false;
+
+          setStatus(
+            'Administrateur reconnu. Le versement peut être testé.',
+            'success'
+          );
+        } catch (error) {
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : 'Erreur inattendue.',
+            'error'
+          );
+
+          grantButton.disabled = true;
+        }
+      }
+
+      grantButton.addEventListener('click', async () => {
+        if (!supabaseClient || !currentAccount) {
+          setStatus(
+            'Le compte bancaire n’est pas chargé.',
+            'error'
+          );
+          return;
+        }
+
+        const confirmed = window.confirm(
+          'Confirmer le versement unique de 1 000 € RP ?'
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        grantButton.disabled = true;
+        grantButton.textContent = 'Versement en cours…';
+
+        try {
+          const {
+            data,
+            error
+          } = await supabaseClient.rpc(
+            'grant_welcome_bonus',
+            {
+              p_beneficiary_account_id:
+                currentAccount.id
+            }
+          );
+
+          if (error) {
+            throw new Error(
+              `Échec du versement : ${error.message}`
+            );
+          }
+
+          if (!data?.success) {
+            throw new Error(
+              'Le serveur n’a pas confirmé le versement.'
+            );
+          }
+
+          resultElement.textContent =
+            JSON.stringify(data, null, 2);
+
+          setStatus(
+            `Prime versée avec succès : ${formatEuros(
+              data.amount_cents
+            )}.`,
+            'success'
+          );
+
+          grantButton.textContent =
+            'Prime déjà versée';
+        } catch (error) {
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : 'Erreur pendant le versement.',
+            'error'
+          );
+
+          grantButton.disabled = false;
+          grantButton.textContent =
+            'Verser la prime de 1 000 € RP';
+        }
+      });
+
+      void initializeBonusTest();
+    </script>
+  </body>
+</html>
