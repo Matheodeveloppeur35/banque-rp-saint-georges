@@ -92,6 +92,12 @@
         line-height: 1.1;
       }
 
+      h2 {
+        margin: 0;
+        color: #f8fafc;
+        font-size: 1.25rem;
+      }
+
       .subtitle,
       .intro {
         color: #cbd5e1;
@@ -148,6 +154,7 @@
 
       .status,
       .user-panel,
+      .pending-panel,
       .fiction-notice {
         margin-top: 1.5rem;
         padding: 1rem;
@@ -196,6 +203,26 @@
         margin: 0.5rem 0 0;
         color: #cbd5e1;
         font-size: 0.9rem;
+      }
+
+      .pending-panel {
+        display: none;
+        border: 1px solid rgba(251, 191, 36, 0.5);
+        color: #fef3c7;
+        background: rgba(120, 53, 15, 0.3);
+        text-align: left;
+      }
+
+      .pending-panel.visible {
+        display: block;
+      }
+
+      .pending-panel p {
+        margin: 0.75rem 0 0;
+      }
+
+      .pending-panel p:first-of-type {
+        margin-top: 0.75rem;
       }
 
       .profile-pending {
@@ -283,6 +310,31 @@
           <p id="profile-date" class="user-info"></p>
         </div>
 
+        <section
+          id="pending-panel"
+          class="pending-panel"
+          aria-labelledby="pending-title"
+        >
+          <h2 id="pending-title">
+            Votre compte bancaire est en attente
+          </h2>
+
+          <p>
+            Votre profil Discord est bien reconnu par la Banque RP Saint
+            Georges Coccinet.
+          </p>
+
+          <p>
+            Votre compte bancaire n’a pas encore été activé par
+            l’administration.
+          </p>
+
+          <p>
+            Vous pourrez accéder aux services bancaires lorsque
+            l’administration aura validé votre compte.
+          </p>
+        </section>
+
         <div class="fiction-notice">
           Aucun argent réel n’est utilisé. Cette plateforme est une
           simulation bancaire fictive destinée à un jeu de rôle scolaire.
@@ -304,6 +356,7 @@
       const logoutButton = document.getElementById('logout-button');
       const statusElement = document.getElementById('status');
       const userPanel = document.getElementById('user-panel');
+      const pendingPanel = document.getElementById('pending-panel');
       const userName = document.getElementById('user-name');
       const userIdElement = document.getElementById('user-id');
       const profileStatus = document.getElementById('profile-status');
@@ -343,7 +396,9 @@
         loginButton.hidden = false;
         loginButton.disabled = false;
         logoutButton.hidden = true;
+
         userPanel.classList.remove('visible');
+        pendingPanel.classList.remove('visible');
 
         userName.textContent = '';
         userIdElement.textContent = '';
@@ -351,8 +406,8 @@
         profileDate.textContent = '';
       }
 
-      async function loadBankingProfile(client, userIdValue) {
-        const result = await client
+      async function loadBankingProfile(userIdValue) {
+        const result = await supabaseClient
           .from('user_profiles')
           .select(
             'id, discord_id, discord_username, account_status, created_at'
@@ -390,30 +445,52 @@
           'Chargement du profil bancaire…';
 
         profileStatus.className = 'user-info';
-
         profileDate.textContent = '';
+        pendingPanel.classList.remove('visible');
 
         try {
-          const profile = await loadBankingProfile(
-            supabaseClient,
-            user.id
-          );
+          const profile = await loadBankingProfile(user.id);
+          const accountStatus = profile.account_status;
 
           profileStatus.textContent =
-            `Statut bancaire : ${getStatusLabel(profile.account_status)}`;
+            `Statut bancaire : ${getStatusLabel(accountStatus)}`;
 
           profileStatus.className =
-            `user-info profile-${profile.account_status}`;
+            `user-info profile-${accountStatus}`;
 
           profileDate.textContent =
             `Profil créé le : ${
               new Date(profile.created_at).toLocaleDateString('fr-FR')
             }`;
 
-          setStatus(
-            'Connexion Discord et profil bancaire chargés avec succès.',
-            'success'
-          );
+          if (accountStatus === 'pending') {
+            pendingPanel.classList.add('visible');
+
+            setStatus(
+              'Connexion réussie. Votre compte est en attente d’activation.',
+              ''
+            );
+          } else if (accountStatus === 'active') {
+            setStatus(
+              'Connexion Discord et profil bancaire chargés avec succès.',
+              'success'
+            );
+          } else if (accountStatus === 'suspended') {
+            setStatus(
+              'Votre compte bancaire est actuellement suspendu.',
+              'error'
+            );
+          } else if (accountStatus === 'disabled') {
+            setStatus(
+              'Votre compte bancaire est désactivé.',
+              'error'
+            );
+          } else {
+            setStatus(
+              'Le statut de votre compte bancaire est inconnu.',
+              'error'
+            );
+          }
         } catch (error) {
           const message =
             error instanceof Error
@@ -440,6 +517,7 @@
             `Erreur de session : ${result.error.message}`,
             'error'
           );
+
           displaySignedOut();
           return;
         }
@@ -452,6 +530,7 @@
         setStatus(
           'Aucune session. Cliquez sur le bouton Discord.'
         );
+
         displaySignedOut();
       }
 
@@ -519,6 +598,7 @@
               `Erreur de déconnexion : ${result.error.message}`,
               'error'
             );
+
             return;
           }
 
