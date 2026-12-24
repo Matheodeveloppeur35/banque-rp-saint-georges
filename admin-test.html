@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test administrateur — Banque RP</title>
+
+    <style>
+      :root {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        background: #0f172a;
+      }
+
+      main {
+        width: min(100%, 48rem);
+        padding: 2rem;
+        border: 1px solid #334155;
+        border-radius: 1rem;
+        background: #1e293b;
+      }
+
+      h1 {
+        margin-top: 0;
+      }
+
+      #status,
+      #result {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      #result {
+        white-space: pre-wrap;
+        background: #0f172a;
+      }
+
+      .info {
+        color: #bfdbfe;
+        border: 1px solid #3b82f6;
+      }
+
+      .success {
+        color: #bbf7d0;
+        border: 1px solid #22c55e;
+      }
+
+      .error {
+        color: #fecaca;
+        border: 1px solid #ef4444;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>Test des permissions administrateur</h1>
+      <p>Banque RP Saint Georges Coccinet</p>
+
+      <div id="status" class="info">
+        Vérification en cours…
+      </div>
+
+      <pre id="result"></pre>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      const SUPABASE_URL = 'REMETS_TA_PROJECT_URL';
+      const SUPABASE_PUBLISHABLE_KEY = 'REMETS_TA_CLE_PUBLISHABLE';
+
+      const statusElement = document.getElementById('status');
+      const resultElement = document.getElementById('result');
+
+      function showStatus(message, type) {
+        statusElement.textContent = message;
+        statusElement.className = type;
+      }
+
+      async function runAdminTest() {
+        try {
+          if (!window.supabase) {
+            showStatus(
+              'La bibliothèque Supabase n’a pas été chargée.',
+              'error',
+            );
+            return;
+          }
+
+          if (
+            SUPABASE_URL.includes('REMETS_') ||
+            SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
+          ) {
+            showStatus(
+              'Les valeurs Supabase ne sont pas remplacées.',
+              'error',
+            );
+            return;
+          }
+
+          const supabaseClient =
+            window.supabase.createClient(
+              SUPABASE_URL,
+              SUPABASE_PUBLISHABLE_KEY,
+              {
+                auth: {
+                  flowType: 'implicit',
+                  persistSession: true,
+                  autoRefreshToken: true,
+                  detectSessionInUrl: true
+                }
+              },
+            );
+
+          const {
+            data: sessionData,
+            error: sessionError
+          } = await supabaseClient.auth.getSession();
+
+          if (sessionError) {
+            showStatus(
+              `Erreur de session : ${sessionError.message}`,
+              'error',
+            );
+            return;
+          }
+
+          if (!sessionData.session) {
+            showStatus(
+              'Aucune session Discord active. Connecte-toi d’abord sur la page principale.',
+              'error',
+            );
+            return;
+          }
+
+          const {
+            data: adminResult,
+            error: adminError
+          } = await supabaseClient.rpc('is_bank_admin');
+
+          if (adminError) {
+            showStatus(
+              `Erreur lors de la vérification administrateur : ${adminError.message}`,
+              'error',
+            );
+            return;
+          }
+
+          if (adminResult !== true) {
+            showStatus(
+              'La session est active, mais cet utilisateur n’est pas administrateur.',
+              'error',
+            );
+            resultElement.textContent =
+              `Résultat reçu : ${JSON.stringify(adminResult)}`;
+            return;
+          }
+
+          const {
+            data: requests,
+            error: requestsError
+          } = await supabaseClient
+            .from('account_opening_requests')
+            .select(
+              [
+                'id',
+                'requester_user_id',
+                'requested_account_type',
+                'status',
+                'created_at'
+              ].join(','),
+            )
+            .order('created_at', {
+              ascending: false
+            });
+
+          if (requestsError) {
+            showStatus(
+              `Administrateur reconnu, mais lecture des demandes impossible : ${requestsError.message}`,
+              'error',
+            );
+            return;
+          }
+
+          showStatus(
+            'Administrateur reconnu et demandes accessibles.',
+            'success',
+          );
+
+          resultElement.textContent = JSON.stringify(
+            {
+              admin: adminResult,
+              nombre_de_demandes: requests.length,
+              demandes: requests
+            },
+            null,
+            2,
+          );
+        } catch (error) {
+          showStatus(
+            error instanceof Error
+              ? `Erreur inattendue : ${error.message}`
+              : 'Erreur inattendue.',
+            'error',
+          );
+        }
+      }
+
+      runAdminTest();
+    </script>
+  </body>
+</html>
