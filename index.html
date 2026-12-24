@@ -52,7 +52,7 @@
       }
 
       .card {
-        width: min(100%, 42rem);
+        width: min(100%, 46rem);
         padding: clamp(1.5rem, 5vw, 3rem);
         border: 1px solid rgba(148, 163, 184, 0.22);
         border-radius: 1.5rem;
@@ -138,7 +138,10 @@
         background: #4752c4;
       }
 
-      button:focus-visible {
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
         outline: 3px solid #93c5fd;
         outline-offset: 3px;
       }
@@ -152,9 +155,18 @@
         background: #1d4ed8;
       }
 
+      .danger-button {
+        background: #b91c1c;
+      }
+
+      .danger-button:hover:not(:disabled) {
+        background: #991b1b;
+      }
+
       .status,
       .user-panel,
       .pending-panel,
+      .request-panel,
       .fiction-notice {
         margin-top: 1.5rem;
         padding: 1rem;
@@ -188,7 +200,9 @@
         text-align: left;
       }
 
-      .user-panel.visible {
+      .user-panel.visible,
+      .pending-panel.visible,
+      .request-panel.visible {
         display: block;
       }
 
@@ -213,16 +227,88 @@
         text-align: left;
       }
 
-      .pending-panel.visible {
-        display: block;
-      }
-
       .pending-panel p {
         margin: 0.75rem 0 0;
       }
 
       .pending-panel p:first-of-type {
         margin-top: 0.75rem;
+      }
+
+      .request-panel {
+        display: none;
+        border: 1px solid rgba(96, 165, 250, 0.4);
+        background: rgba(15, 23, 42, 0.65);
+        text-align: left;
+      }
+
+      .request-introduction {
+        margin: 0.75rem 0 0;
+        color: #cbd5e1;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.25rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        color: #dbeafe;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #475569;
+        border-radius: 0.65rem;
+        padding: 0.75rem;
+        color: #e2e8f0;
+        background: #0f172a;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 8rem;
+        resize: vertical;
+      }
+
+      .form-help {
+        margin: 0;
+        color: #94a3b8;
+        font-size: 0.8rem;
+      }
+
+      .request-result {
+        display: none;
+        margin-top: 1rem;
+        padding: 1rem;
+        border: 1px solid rgba(74, 222, 128, 0.35);
+        border-radius: 0.65rem;
+        color: #bbf7d0;
+        background: rgba(22, 101, 52, 0.2);
+      }
+
+      .request-result.visible {
+        display: block;
+      }
+
+      .request-result strong {
+        color: #f8fafc;
       }
 
       .profile-pending {
@@ -250,9 +336,17 @@
         font-size: 0.8rem;
       }
 
-      @media (max-width: 480px) {
+      @media (max-width: 600px) {
         .card {
           border-radius: 1.25rem;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+          grid-column: auto;
         }
 
         .button-row {
@@ -330,9 +424,118 @@
           </p>
 
           <p>
-            Vous pourrez accéder aux services bancaires lorsque
-            l’administration aura validé votre compte.
+            Vous pouvez envoyer une demande d’ouverture de compte ci-dessous.
           </p>
+        </section>
+
+        <section
+          id="request-panel"
+          class="request-panel"
+          aria-labelledby="request-title"
+        >
+          <h2 id="request-title">
+            Demander l’ouverture d’un compte
+          </h2>
+
+          <p class="request-introduction">
+            Remplissez ce formulaire. Votre demande sera examinée
+            manuellement par l’administration.
+          </p>
+
+          <form id="opening-request-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="requested-account-type">
+                  Type de compte
+                </label>
+
+                <select
+                  id="requested-account-type"
+                  name="requested_account_type"
+                  required
+                >
+                  <option value="student">Élève</option>
+                  <option value="staff">Personnel</option>
+                  <option value="management">Direction</option>
+                  <option value="association">Association</option>
+                  <option value="club">Club</option>
+                  <option value="administration">Administration</option>
+                  <option value="external_partner">
+                    Partenaire extérieur
+                  </option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="school-function">
+                  Fonction scolaire
+                </label>
+
+                <input
+                  id="school-function"
+                  name="school_function"
+                  type="text"
+                  maxlength="160"
+                  placeholder="Ex. Élève, professeur, AED…"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rp-first-name">
+                  Prénom RP
+                </label>
+
+                <input
+                  id="rp-first-name"
+                  name="rp_first_name"
+                  type="text"
+                  maxlength="80"
+                  autocomplete="given-name"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="rp-last-name">
+                  Nom RP
+                </label>
+
+                <input
+                  id="rp-last-name"
+                  name="rp_last_name"
+                  type="text"
+                  maxlength="80"
+                  autocomplete="family-name"
+                />
+              </div>
+
+              <div class="form-group full-width">
+                <label for="motivation">
+                  Motivation
+                </label>
+
+                <textarea
+                  id="motivation"
+                  name="motivation"
+                  minlength="10"
+                  maxlength="1000"
+                  required
+                  placeholder="Expliquez pourquoi vous souhaitez ouvrir un compte bancaire RP."
+                ></textarea>
+
+                <p class="form-help">
+                  Entre 10 et 1 000 caractères.
+                </p>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="submit-request-button" type="submit">
+                Envoyer la demande
+              </button>
+            </div>
+          </form>
+
+          <div id="request-result" class="request-result"></div>
         </section>
 
         <div class="fiction-notice">
@@ -355,14 +558,30 @@
       const loginButton = document.getElementById('login-button');
       const logoutButton = document.getElementById('logout-button');
       const statusElement = document.getElementById('status');
+
       const userPanel = document.getElementById('user-panel');
       const pendingPanel = document.getElementById('pending-panel');
+      const requestPanel = document.getElementById('request-panel');
+
       const userName = document.getElementById('user-name');
       const userIdElement = document.getElementById('user-id');
       const profileStatus = document.getElementById('profile-status');
       const profileDate = document.getElementById('profile-date');
 
+      const openingRequestForm = document.getElementById(
+        'opening-request-form'
+      );
+
+      const submitRequestButton = document.getElementById(
+        'submit-request-button'
+      );
+
+      const requestResult = document.getElementById(
+        'request-result'
+      );
+
       let supabaseClient = null;
+      let currentUser = null;
 
       function setStatus(message, type = '') {
         statusElement.textContent = message;
@@ -392,18 +611,37 @@
         return labels[status] || 'Non défini';
       }
 
+      function getAccountTypeLabel(type) {
+        const labels = {
+          student: 'Élève',
+          staff: 'Personnel',
+          management: 'Direction',
+          association: 'Association',
+          club: 'Club',
+          administration: 'Administration',
+          external_partner: 'Partenaire extérieur'
+        };
+
+        return labels[type] || type;
+      }
+
       function displaySignedOut() {
+        currentUser = null;
+
         loginButton.hidden = false;
         loginButton.disabled = false;
         logoutButton.hidden = true;
 
         userPanel.classList.remove('visible');
         pendingPanel.classList.remove('visible');
+        requestPanel.classList.remove('visible');
+        requestResult.classList.remove('visible');
 
         userName.textContent = '';
         userIdElement.textContent = '';
         profileStatus.textContent = '';
         profileDate.textContent = '';
+        requestResult.textContent = '';
       }
 
       async function loadBankingProfile(userIdValue) {
@@ -430,7 +668,84 @@
         return result.data;
       }
 
+      async function loadOpeningRequest(userIdValue) {
+        const result = await supabaseClient
+          .from('account_opening_requests')
+          .select(
+            [
+              'id',
+              'requested_account_type',
+              'rp_first_name',
+              'rp_last_name',
+              'school_function',
+              'motivation',
+              'status',
+              'administration_note',
+              'created_at',
+              'updated_at'
+            ].join(',')
+          )
+          .eq('requester_user_id', userIdValue)
+          .order('created_at', {
+            ascending: false
+          })
+          .limit(1)
+          .maybeSingle();
+
+        if (result.error) {
+          throw new Error(
+            `Impossible de lire la demande : ${result.error.message}`
+          );
+        }
+
+        return result.data;
+      }
+
+      function displayExistingRequest(request) {
+        if (!request) {
+          requestResult.classList.remove('visible');
+          requestResult.textContent = '';
+          openingRequestForm.hidden = false;
+          return;
+        }
+
+        const createdAt = new Date(
+          request.created_at
+        ).toLocaleDateString('fr-FR');
+
+        const statusLabels = {
+          pending: 'En cours d’examen',
+          approved: 'Acceptée',
+          refused: 'Refusée',
+          cancelled: 'Annulée'
+        };
+
+        requestResult.innerHTML = `
+          <strong>Demande existante</strong><br>
+          Type : ${getAccountTypeLabel(request.requested_account_type)}<br>
+          Statut : ${
+            statusLabels[request.status] || request.status
+          }<br>
+          Envoyée le : ${createdAt}
+        `;
+
+        requestResult.classList.add('visible');
+
+        if (request.status === 'pending') {
+          openingRequestForm.hidden = true;
+        } else {
+          openingRequestForm.hidden = false;
+        }
+      }
+
+      async function loadAndDisplayOpeningRequest(userIdValue) {
+        const request = await loadOpeningRequest(userIdValue);
+        displayExistingRequest(request);
+      }
+
       async function displaySignedIn(user) {
+        currentUser = user;
+
         loginButton.hidden = true;
         logoutButton.hidden = false;
         userPanel.classList.add('visible');
@@ -446,7 +761,12 @@
 
         profileStatus.className = 'user-info';
         profileDate.textContent = '';
+
         pendingPanel.classList.remove('visible');
+        requestPanel.classList.remove('visible');
+        requestResult.classList.remove('visible');
+        requestResult.textContent = '';
+        openingRequestForm.hidden = false;
 
         try {
           const profile = await loadBankingProfile(user.id);
@@ -465,6 +785,9 @@
 
           if (accountStatus === 'pending') {
             pendingPanel.classList.add('visible');
+            requestPanel.classList.add('visible');
+
+            await loadAndDisplayOpeningRequest(user.id);
 
             setStatus(
               'Connexion réussie. Votre compte est en attente d’activation.',
@@ -495,16 +818,108 @@
           const message =
             error instanceof Error
               ? error.message
-              : 'Erreur inconnue pendant le chargement du profil.';
+              : 'Erreur inconnue pendant le chargement.';
 
+          setStatus(message, 'error');
           profileStatus.textContent = message;
           profileStatus.className =
             'user-info profile-disabled';
+        }
+      }
 
+      async function submitOpeningRequest(event) {
+        event.preventDefault();
+
+        if (!currentUser) {
           setStatus(
-            'La session est active, mais le profil bancaire n’a pas pu être chargé.',
+            'Vous devez être connecté avec Discord.',
             'error'
           );
+          return;
+        }
+
+        submitRequestButton.disabled = true;
+        submitRequestButton.textContent = 'Envoi en cours…';
+
+        const formData = new FormData(openingRequestForm);
+
+        const payload = {
+          requester_user_id: currentUser.id,
+          requested_account_type: formData.get(
+            'requested_account_type'
+          ),
+          rp_first_name: String(
+            formData.get('rp_first_name') || ''
+          ).trim() || null,
+          rp_last_name: String(
+            formData.get('rp_last_name') || ''
+          ).trim() || null,
+          school_function: String(
+            formData.get('school_function') || ''
+          ).trim() || null,
+          motivation: String(
+            formData.get('motivation') || ''
+          ).trim(),
+          status: 'pending'
+        };
+
+        try {
+          const result = await supabaseClient
+            .from('account_opening_requests')
+            .insert(payload)
+            .select(
+              [
+                'id',
+                'requested_account_type',
+                'status',
+                'created_at'
+              ].join(',')
+            )
+            .single();
+
+          if (result.error) {
+            if (result.error.code === '23505') {
+              throw new Error(
+                'Une demande est déjà en cours d’examen pour votre profil.'
+              );
+            }
+
+            throw new Error(
+              `Impossible d’envoyer la demande : ${result.error.message}`
+            );
+          }
+
+          const createdAt = new Date(
+            result.data.created_at
+          ).toLocaleDateString('fr-FR');
+
+          requestResult.innerHTML = `
+            <strong>Demande envoyée avec succès.</strong><br>
+            Type : ${getAccountTypeLabel(
+              result.data.requested_account_type
+            )}<br>
+            Statut : En cours d’examen<br>
+            Date : ${createdAt}
+          `;
+
+          requestResult.classList.add('visible');
+          openingRequestForm.hidden = true;
+
+          setStatus(
+            'Votre demande d’ouverture a été enregistrée.',
+            'success'
+          );
+        } catch (error) {
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : 'Erreur pendant l’envoi de la demande.',
+            'error'
+          );
+        } finally {
+          submitRequestButton.disabled = false;
+          submitRequestButton.textContent =
+            'Envoyer la demande';
         }
       }
 
@@ -517,7 +932,6 @@
             `Erreur de session : ${result.error.message}`,
             'error'
           );
-
           displaySignedOut();
           return;
         }
@@ -530,7 +944,6 @@
         setStatus(
           'Aucune session. Cliquez sur le bouton Discord.'
         );
-
         displaySignedOut();
       }
 
@@ -598,7 +1011,6 @@
               `Erreur de déconnexion : ${result.error.message}`,
               'error'
             );
-
             return;
           }
 
@@ -611,6 +1023,11 @@
             window.location.pathname
           );
         });
+
+        openingRequestForm.addEventListener(
+          'submit',
+          submitOpeningRequest
+        );
 
         supabaseClient.auth.onAuthStateChange(
           (_event, session) => {
