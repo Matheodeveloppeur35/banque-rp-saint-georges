@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Test du profil bancaire</title>
+
     <style>
+      :root {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #e2e8f0;
+        background: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         min-width: 320px;
         min-height: 100vh;
@@ -12,9 +23,6 @@
         display: grid;
         place-items: center;
         padding: 1rem;
-        box-sizing: border-box;
-        font-family: Arial, sans-serif;
-        color: #e2e8f0;
         background: #0f172a;
       }
 
@@ -30,7 +38,15 @@
         margin-top: 0;
       }
 
-      pre {
+      #status {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        line-height: 1.5;
+      }
+
+      #result {
+        margin-top: 1rem;
         padding: 1rem;
         border-radius: 0.75rem;
         background: #0f172a;
@@ -39,12 +55,19 @@
         overflow-wrap: anywhere;
       }
 
+      .info {
+        color: #bfdbfe;
+        border: 1px solid #3b82f6;
+      }
+
       .success {
         color: #bbf7d0;
+        border: 1px solid #22c55e;
       }
 
       .error {
         color: #fecaca;
+        border: 1px solid #ef4444;
       }
     </style>
   </head>
@@ -52,7 +75,11 @@
   <body>
     <main>
       <h1>Test du profil bancaire</h1>
-      <p id="status">Lecture du profil en cours…</p>
+
+      <p id="status" class="info">
+        Lecture du profil en cours…
+      </p>
+
       <pre id="result"></pre>
     </main>
 
@@ -65,70 +92,106 @@
       const statusElement = document.getElementById('status');
       const resultElement = document.getElementById('result');
 
-      const { createClient } = window.supabase;
-
-      const supabaseClient = createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY,
-  {
-    auth: {
-      flowType: 'implicit',
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
-  }
-);
-
+      function displayError(message) {
+        statusElement.textContent = message;
+        statusElement.className = 'error';
+      }
 
       async function testProfile() {
-        const {
-          data: { session },
-          error: sessionError
-        } = await supabaseClient.auth.getSession();
+        try {
+          if (!window.supabase) {
+            displayError(
+              'La bibliothèque Supabase n’a pas été chargée.'
+            );
+            return;
+          }
 
-        if (sessionError) {
+          if (
+            SUPABASE_URL === 'TA_PROJECT_URL' ||
+            SUPABASE_PUBLISHABLE_KEY === 'TA_CLE_PUBLISHABLE'
+          ) {
+            displayError(
+              'Les valeurs Supabase ne sont pas encore remplacées.'
+            );
+            return;
+          }
+
+          const supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY,
+            {
+              auth: {
+                flowType: 'implicit',
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
+            }
+          );
+
+          const {
+            data: sessionData,
+            error: sessionError
+          } = await supabaseClient.auth.getSession();
+
+          if (sessionError) {
+            displayError(
+              `Erreur de session : ${sessionError.message}`
+            );
+            return;
+          }
+
+          const session = sessionData.session;
+
+          if (!session) {
+            displayError(
+              'Aucune session Discord active. Connecte-toi d’abord sur la page principale.'
+            );
+            return;
+          }
+
+          const {
+            data: profile,
+            error: profileError
+          } = await supabaseClient
+            .from('user_profiles')
+            .select(
+              'id, discord_id, discord_username, account_status, created_at'
+            )
+            .eq('id', session.user.id)
+            .maybeSingle();
+
+          if (profileError) {
+            displayError(
+              `Erreur de lecture du profil : ${profileError.message}`
+            );
+            return;
+          }
+
+          if (!profile) {
+            displayError(
+              'Session active, mais aucun profil bancaire trouvé.'
+            );
+            return;
+          }
+
           statusElement.textContent =
-            `Erreur de session : ${sessionError.message}`;
-          statusElement.className = 'error';
-          return;
+            'Profil bancaire lu avec succès.';
+          statusElement.className = 'success';
+
+          resultElement.textContent =
+            JSON.stringify(profile, null, 2);
+        } catch (error) {
+          displayError(
+            error instanceof Error
+              ? `Erreur inattendue : ${error.message}`
+              : 'Erreur inattendue pendant le test.'
+          );
         }
-
-        if (!session) {
-          statusElement.textContent =
-            'Aucune session Discord active. Connecte-toi d’abord sur la page principale.';
-          statusElement.className = 'error';
-          return;
-        }
-
-        const { data, error } = await supabase
-          .from('user_profiles')
-          .select('id, discord_id, discord_username, account_status, created_at')
-          .eq('id', session.user.id)
-          .maybeSingle();
-
-        if (error) {
-          statusElement.textContent =
-            `Erreur de lecture du profil : ${error.message}`;
-          statusElement.className = 'error';
-          return;
-        }
-
-        if (!data) {
-          statusElement.textContent =
-            'Session active, mais aucun profil bancaire trouvé.';
-          statusElement.className = 'error';
-          return;
-        }
-
-        statusElement.textContent =
-          'Profil bancaire lu avec succès.';
-        statusElement.className = 'success';
-
-        resultElement.textContent = JSON.stringify(data, null, 2);
       }
 
       testProfile();
     </script>
   </body>
 </html>
+
