@@ -12,13 +12,9 @@
 
     <style>
       :root {
-        font-family:
-          Inter, Arial, Helvetica, sans-serif;
+        font-family: Arial, Helvetica, sans-serif;
         color: #e2e8f0;
         background: #0f172a;
-        font-synthesis: none;
-        text-rendering: optimizeLegibility;
-        -webkit-font-smoothing: antialiased;
       }
 
       * {
@@ -74,11 +70,10 @@
         margin: 0 auto 1.5rem;
         place-items: center;
         border-radius: 1.25rem;
-        color: #ffffff;
+        color: white;
         background: linear-gradient(135deg, #2563eb, #1d4ed8);
         font-size: 2rem;
         font-weight: 800;
-        box-shadow: 0 1rem 2rem rgba(37, 99, 235, 0.3);
       }
 
       .eyebrow {
@@ -97,17 +92,20 @@
         line-height: 1.1;
       }
 
+      .subtitle,
+      .intro {
+        color: #cbd5e1;
+        line-height: 1.6;
+      }
+
       .subtitle {
         margin: 1rem 0 0;
-        color: #cbd5e1;
         font-size: 1.05rem;
       }
 
       .intro {
         margin: 1.5rem auto 0;
         max-width: 34rem;
-        color: #cbd5e1;
-        line-height: 1.6;
       }
 
       .button-row {
@@ -123,20 +121,15 @@
         padding: 0.75rem 1.25rem;
         border: 0;
         border-radius: 0.75rem;
-        color: #ffffff;
+        color: white;
         background: #5865f2;
         font: inherit;
         font-weight: 700;
         cursor: pointer;
-        transition:
-          background 0.2s ease,
-          transform 0.2s ease,
-          opacity 0.2s ease;
       }
 
       button:hover:not(:disabled) {
         background: #4752c4;
-        transform: translateY(-1px);
       }
 
       button:focus-visible {
@@ -150,23 +143,23 @@
       }
 
       .secondary-button {
-        color: #dbeafe;
         background: #1d4ed8;
       }
 
-      .secondary-button:hover:not(:disabled) {
-        background: #1e40af;
+      .status,
+      .user-panel,
+      .fiction-notice {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        border-radius: 0.75rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
       }
 
       .status {
-        margin-top: 1.5rem;
-        padding: 1rem;
         border: 1px solid #3b82f6;
-        border-radius: 0.75rem;
         color: #bfdbfe;
         background: rgba(30, 64, 175, 0.2);
-        line-height: 1.5;
-        overflow-wrap: anywhere;
       }
 
       .status.success {
@@ -183,11 +176,9 @@
 
       .user-panel {
         display: none;
-        margin-top: 1.5rem;
-        padding: 1rem;
         border: 1px solid rgba(96, 165, 250, 0.35);
-        border-radius: 0.75rem;
         background: rgba(30, 64, 175, 0.16);
+        text-align: left;
       }
 
       .user-panel.visible {
@@ -201,21 +192,29 @@
         font-weight: 700;
       }
 
-      .user-id {
+      .user-info {
         margin: 0.5rem 0 0;
         color: #cbd5e1;
-        font-size: 0.85rem;
-        overflow-wrap: anywhere;
+        font-size: 0.9rem;
+      }
+
+      .profile-pending {
+        color: #fde68a;
+      }
+
+      .profile-active {
+        color: #bbf7d0;
+      }
+
+      .profile-suspended,
+      .profile-disabled {
+        color: #fecaca;
       }
 
       .fiction-notice {
-        margin-top: 1.5rem;
-        padding: 1rem;
         border: 1px solid rgba(74, 222, 128, 0.3);
-        border-radius: 0.75rem;
         color: #bbf7d0;
         background: rgba(22, 101, 52, 0.22);
-        line-height: 1.5;
       }
 
       .footer {
@@ -247,9 +246,7 @@
 
         <p class="eyebrow">Simulation bancaire fictive</p>
 
-        <h1 id="bank-title">
-          Banque RP Saint Georges Coccinet
-        </h1>
+        <h1 id="bank-title">Banque RP Saint Georges Coccinet</h1>
 
         <p class="subtitle">
           Ensemble Scolaire Saint Georges Coccinet
@@ -281,7 +278,9 @@
 
         <div id="user-panel" class="user-panel">
           <p id="user-name" class="user-name"></p>
-          <p id="user-id" class="user-id"></p>
+          <p id="user-id" class="user-info"></p>
+          <p id="profile-status" class="user-info"></p>
+          <p id="profile-date" class="user-info"></p>
         </div>
 
         <div class="fiction-notice">
@@ -298,13 +297,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-      /*
-       * Reprends exactement les mêmes valeurs que dans supabase-test.html
-       * et discord-test.html.
-       *
-       * Utilise uniquement la Project URL et la Publishable key.
-       * Ne mets jamais une clé sb_secret_ ou service_role ici.
-       */
       const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
 
@@ -314,23 +306,12 @@
       const userPanel = document.getElementById('user-panel');
       const userName = document.getElementById('user-name');
       const userId = document.getElementById('user-id');
+      const profileStatus = document.getElementById('profile-status');
+      const profileDate = document.getElementById('profile-date');
 
-      function setStatus(message, type) {
+      function setStatus(message, type = '') {
         statusElement.textContent = message;
-        statusElement.className = `status ${type || ''}`;
-      }
-
-      function cleanOAuthUrl() {
-        if (
-          window.location.hash.includes('access_token=') ||
-          window.location.hash.includes('refresh_token=')
-        ) {
-          window.history.replaceState(
-            {},
-            document.title,
-            window.location.pathname + window.location.search,
-          );
-        }
+        statusElement.className = `status ${type}`;
       }
 
       function getDiscordName(user) {
@@ -345,14 +326,52 @@
         );
       }
 
+      function getStatusLabel(status) {
+        const labels = {
+          pending: 'En attente d’activation',
+          active: 'Actif',
+          suspended: 'Suspendu',
+          disabled: 'Désactivé'
+        };
+
+        return labels[status] || 'Non défini';
+      }
+
       function displaySignedOut() {
         loginButton.hidden = false;
         loginButton.disabled = false;
         logoutButton.hidden = true;
         userPanel.classList.remove('visible');
+
+        profileStatus.textContent = '';
+        profileDate.textContent = '';
       }
 
-      function displaySignedIn(user) {
+      async function loadBankingProfile(userIdValue) {
+        const result = await supabaseClient
+          .from('user_profiles')
+          .select(
+            'id, discord_id, discord_username, account_status, created_at'
+          )
+          .eq('id', userIdValue)
+          .maybeSingle();
+
+        if (result.error) {
+          throw new Error(
+            `Impossible de lire le profil bancaire : ${result.error.message}`
+          );
+        }
+
+        if (!result.data) {
+          throw new Error(
+            'Aucun profil bancaire associé à cette session.'
+          );
+        }
+
+        return result.data;
+      }
+
+      async function displaySignedIn(user) {
         loginButton.hidden = true;
         logoutButton.hidden = false;
         userPanel.classList.add('visible');
@@ -363,28 +382,58 @@
         userId.textContent =
           `Identifiant Supabase : ${user.id}`;
 
-        setStatus(
-          'Connexion Discord réussie. Votre session est active.',
-          'success',
-        );
+        profileStatus.textContent =
+          'Chargement du profil bancaire…';
 
-        cleanOAuthUrl();
+        profileDate.textContent = '';
+
+        try {
+          const profile = await loadBankingProfile(user.id);
+
+          profileStatus.textContent =
+            `Statut bancaire : ${getStatusLabel(profile.account_status)}`;
+
+          profileStatus.className =
+            `user-info profile-${profile.account_status}`;
+
+          profileDate.textContent =
+            `Profil créé le : ${
+              new Date(profile.created_at).toLocaleDateString('fr-FR')
+            }`;
+
+          setStatus(
+            'Connexion Discord et profil bancaire chargés avec succès.',
+            'success',
+          );
+        } catch (error) {
+          const message =
+            error instanceof Error
+              ? error.message
+              : 'Erreur inconnue pendant le chargement du profil.';
+
+          profileStatus.textContent = message;
+          profileStatus.className = 'user-info profile-disabled';
+
+          setStatus(
+            'La session est active, mais le profil bancaire n’a pas pu être chargé.',
+            'error',
+          );
+        }
       }
 
       if (
+        !window.supabase ||
         SUPABASE_URL.includes('REMETS_') ||
         SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
       ) {
         setStatus(
-          'Remplace les deux valeurs Supabase dans index.html.',
+          'Configuration Supabase absente ou incomplète.',
           'error',
         );
 
         loginButton.disabled = true;
       } else {
-        const { createClient } = window.supabase;
-
-        const supabase = createClient(
+        const supabaseClient = window.supabase.createClient(
           SUPABASE_URL,
           SUPABASE_PUBLISHABLE_KEY,
           {
@@ -394,48 +443,40 @@
               autoRefreshToken: true,
               detectSessionInUrl: true
             }
-          },
+          }
         );
 
         async function displaySession() {
-          const { data, error } =
-            await supabase.auth.getSession();
+          const result = await supabaseClient.auth.getSession();
 
-          if (error) {
+          if (result.error) {
             setStatus(
-              `Erreur de session : ${error.message}`,
+              `Erreur de session : ${result.error.message}`,
               'error',
             );
-
             displaySignedOut();
             return;
           }
 
-          if (data.session && data.session.user) {
-            displaySignedIn(data.session.user);
+          if (result.data.session?.user) {
+            await displaySignedIn(result.data.session.user);
           } else {
             setStatus(
               'Aucune session. Cliquez sur le bouton Discord.',
-              '',
             );
-
             displaySignedOut();
           }
         }
 
         loginButton.addEventListener('click', async () => {
           loginButton.disabled = true;
-
-          setStatus(
-            'Redirection vers Discord…',
-            '',
-          );
+          setStatus('Redirection vers Discord…');
 
           const redirectTo =
             window.location.href.split('#')[0];
 
-          const { error } =
-            await supabase.auth.signInWithOAuth({
+          const result =
+            await supabaseClient.auth.signInWithOAuth({
               provider: 'discord',
               options: {
                 redirectTo,
@@ -443,11 +484,10 @@
               }
             });
 
-          if (error) {
+          if (result.error) {
             loginButton.disabled = false;
-
             setStatus(
-              `Erreur OAuth : ${error.message}`,
+              `Erreur OAuth : ${result.error.message}`,
               'error',
             );
           }
@@ -456,25 +496,21 @@
         logoutButton.addEventListener('click', async () => {
           logoutButton.disabled = true;
 
-          const { error } =
-            await supabase.auth.signOut();
+          const result =
+            await supabaseClient.auth.signOut();
 
           logoutButton.disabled = false;
 
-          if (error) {
+          if (result.error) {
             setStatus(
-              `Erreur de déconnexion : ${error.message}`,
+              `Erreur de déconnexion : ${result.error.message}`,
               'error',
             );
             return;
           }
 
           displaySignedOut();
-
-          setStatus(
-            'Déconnexion réussie.',
-            'success',
-          );
+          setStatus('Déconnexion réussie.', 'success');
 
           window.history.replaceState(
             {},
@@ -483,17 +519,17 @@
           );
         });
 
-        supabase.auth.onAuthStateChange(
+        supabaseClient.auth.onAuthStateChange(
           (_event, session) => {
-            if (session && session.user) {
-              displaySignedIn(session.user);
+            if (session?.user) {
+              void displaySignedIn(session.user);
             } else {
               displaySignedOut();
             }
           },
         );
 
-        displaySession();
+        void displaySession();
       }
     </script>
   </body>
