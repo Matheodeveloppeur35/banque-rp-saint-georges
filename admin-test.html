@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Test administrateur — Banque RP</title>
+    <meta
+      name="description"
+      content="Panneau administrateur de la Banque RP Saint Georges Coccinet."
+    />
+    <title>Panneau administrateur — Banque RP</title>
 
     <style>
       :root {
@@ -20,115 +24,678 @@
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
-        display: grid;
-        place-items: center;
-        padding: 1rem;
-        background: #0f172a;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(30, 64, 175, 0.4),
+            transparent 34rem
+          ),
+          linear-gradient(
+            135deg,
+            #0f172a 0%,
+            #172554 50%,
+            #0f172a 100%
+          );
       }
 
-      main {
-        width: min(100%, 48rem);
-        padding: 2rem;
-        border: 1px solid #334155;
-        border-radius: 1rem;
-        background: #1e293b;
+      .page {
+        width: min(100% - 2rem, 76rem);
+        margin: 0 auto;
+        padding: 2rem 0 3rem;
       }
 
-      h1 {
-        margin-top: 0;
+      .header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
       }
 
-      #status,
-      #result {
+      .header h1 {
+        margin: 0;
+        color: #f8fafc;
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+      }
+
+      .header p {
+        margin: 0.5rem 0 0;
+        color: #cbd5e1;
+      }
+
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+
+      .panel {
         margin-top: 1rem;
-        padding: 1rem;
-        border-radius: 0.75rem;
+        padding: 1.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 1rem;
+        background: rgba(15, 23, 42, 0.88);
+        box-shadow: 0 1rem 3rem rgba(2, 6, 23, 0.25);
+      }
+
+      .status {
+        padding: 0.9rem 1rem;
+        border-radius: 0.7rem;
+        color: #bfdbfe;
+        background: rgba(30, 64, 175, 0.25);
+        border: 1px solid #3b82f6;
         line-height: 1.5;
+      }
+
+      .status.success {
+        color: #bbf7d0;
+        background: rgba(22, 101, 52, 0.25);
+        border-color: #22c55e;
+      }
+
+      .status.error {
+        color: #fecaca;
+        background: rgba(127, 29, 29, 0.25);
+        border-color: #ef4444;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 1rem;
+      }
+
+      .field {
+        display: flex;
+        min-width: 12rem;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      label {
+        color: #dbeafe;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #475569;
+        border-radius: 0.6rem;
+        padding: 0.7rem;
+        color: #e2e8f0;
+        background: #0f172a;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 6rem;
+        resize: vertical;
+      }
+
+      button {
+        min-height: 2.7rem;
+        border: 0;
+        border-radius: 0.65rem;
+        padding: 0.7rem 1rem;
+        color: #ffffff;
+        background: #2563eb;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+
+      .secondary-button {
+        background: #475569;
+      }
+
+      .secondary-button:hover:not(:disabled) {
+        background: #334155;
+      }
+
+      .approve-button {
+        background: #15803d;
+      }
+
+      .approve-button:hover:not(:disabled) {
+        background: #166534;
+      }
+
+      .refuse-button {
+        background: #b91c1c;
+      }
+
+      .refuse-button:hover:not(:disabled) {
+        background: #991b1b;
+      }
+
+      .request-list {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .request-card {
+        padding: 1rem;
+        border: 1px solid #334155;
+        border-radius: 0.8rem;
+        background: rgba(30, 41, 59, 0.72);
+      }
+
+      .request-card h2 {
+        margin: 0;
+        color: #f8fafc;
+        font-size: 1.1rem;
+      }
+
+      .request-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem 1rem;
+        margin-top: 0.9rem;
+        color: #cbd5e1;
+        font-size: 0.9rem;
+      }
+
+      .request-meta strong {
+        color: #f8fafc;
+      }
+
+      .motivation,
+      .admin-note {
+        margin-top: 1rem;
+        padding: 0.85rem;
+        border-radius: 0.6rem;
+        background: #0f172a;
+        color: #cbd5e1;
+        line-height: 1.5;
+        white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
 
-      #result {
-        white-space: pre-wrap;
-        background: #0f172a;
+      .admin-note {
+        color: #fde68a;
+        border: 1px solid rgba(251, 191, 36, 0.25);
       }
 
-      .info {
+      .request-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+
+      .request-actions textarea {
+        flex: 1 1 100%;
+      }
+
+      .badge {
+        display: inline-flex;
+        margin-top: 0.5rem;
+        border-radius: 999px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .badge-pending {
+        color: #fef3c7;
+        background: #92400e;
+      }
+
+      .badge-approved {
+        color: #dcfce7;
+        background: #166534;
+      }
+
+      .badge-refused {
+        color: #fee2e2;
+        background: #991b1b;
+      }
+
+      .badge-cancelled {
+        color: #e2e8f0;
+        background: #475569;
+      }
+
+      .empty {
+        padding: 2rem 1rem;
+        color: #94a3b8;
+        text-align: center;
+      }
+
+      .loading {
         color: #bfdbfe;
-        border: 1px solid #3b82f6;
+        text-align: center;
       }
 
-      .success {
-        color: #bbf7d0;
-        border: 1px solid #22c55e;
-      }
+      @media (max-width: 700px) {
+        .header {
+          flex-direction: column;
+        }
 
-      .error {
-        color: #fecaca;
-        border: 1px solid #ef4444;
+        .request-meta {
+          grid-template-columns: 1fr;
+        }
+
+        .page {
+          width: min(100% - 1rem, 76rem);
+        }
       }
     </style>
   </head>
 
   <body>
-    <main>
-      <h1>Test des permissions administrateur</h1>
-      <p>Banque RP Saint Georges Coccinet</p>
+    <main class="page">
+      <header class="header">
+        <div>
+          <h1>Panneau administrateur</h1>
+          <p>Banque RP Saint Georges Coccinet</p>
+        </div>
 
-      <div id="status" class="info">
-        Vérification en cours…
-      </div>
+        <div class="header-actions">
+          <button id="refresh-button" class="secondary-button" type="button">
+            Actualiser
+          </button>
 
-      <pre id="result"></pre>
+          <button id="logout-button" class="secondary-button" type="button">
+            Se déconnecter
+          </button>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div id="status" class="status">
+          Vérification des autorisations…
+        </div>
+      </section>
+
+      <section id="admin-content" hidden>
+        <section class="panel">
+          <div class="toolbar">
+            <div class="field">
+              <label for="status-filter">
+                Filtrer par statut
+              </label>
+
+              <select id="status-filter">
+                <option value="all">Toutes les demandes</option>
+                <option value="pending">En attente</option>
+                <option value="approved">Acceptées</option>
+                <option value="refused">Refusées</option>
+                <option value="cancelled">Annulées</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="type-filter">
+                Filtrer par type
+              </label>
+
+              <select id="type-filter">
+                <option value="all">Tous les types</option>
+                <option value="student">Élève</option>
+                <option value="staff">Personnel</option>
+                <option value="management">Direction</option>
+                <option value="association">Association</option>
+                <option value="club">Club</option>
+                <option value="administration">Administration</option>
+                <option value="external_partner">
+                  Partenaire extérieur
+                </option>
+              </select>
+            </div>
+
+            <button id="apply-filter-button" type="button">
+              Appliquer les filtres
+            </button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div id="request-count">Demandes : 0</div>
+          <div id="request-list" class="request-list">
+            <p class="loading">Chargement des demandes…</p>
+          </div>
+        </section>
+      </section>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-     const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
+      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
 
       const statusElement = document.getElementById('status');
-      const resultElement = document.getElementById('result');
+      const adminContent = document.getElementById('admin-content');
+      const requestList = document.getElementById('request-list');
+      const requestCount = document.getElementById('request-count');
 
-      function showStatus(message, type) {
+      const statusFilter = document.getElementById('status-filter');
+      const typeFilter = document.getElementById('type-filter');
+
+      const refreshButton = document.getElementById('refresh-button');
+      const logoutButton = document.getElementById('logout-button');
+      const applyFilterButton = document.getElementById(
+        'apply-filter-button'
+      );
+
+      let supabaseClient = null;
+      let currentAdminUser = null;
+      let allRequests = [];
+
+      const accountTypeLabels = {
+        student: 'Élève',
+        staff: 'Personnel',
+        management: 'Direction',
+        association: 'Association',
+        club: 'Club',
+        administration: 'Administration',
+        external_partner: 'Partenaire extérieur'
+      };
+
+      const statusLabels = {
+        pending: 'En attente',
+        approved: 'Acceptée',
+        refused: 'Refusée',
+        cancelled: 'Annulée'
+      };
+
+      function setStatus(message, type = '') {
         statusElement.textContent = message;
-        statusElement.className = type;
+        statusElement.className = `status ${type}`;
       }
 
-      async function runAdminTest() {
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#039;');
+      }
+
+      function formatDate(value) {
+        if (!value) {
+          return 'Non renseignée';
+        }
+
+        return new Date(value).toLocaleString('fr-FR');
+      }
+
+      function getBadgeClass(status) {
+        return `badge badge-${status}`;
+      }
+
+      function renderRequests(requests) {
+        requestCount.textContent =
+          `Demandes affichées : ${requests.length}`;
+
+        if (requests.length === 0) {
+          requestList.innerHTML = `
+            <p class="empty">
+              Aucune demande ne correspond aux filtres sélectionnés.
+            </p>
+          `;
+          return;
+        }
+
+        requestList.innerHTML = requests
+          .map((request) => {
+            const requesterName =
+              request.requester_profile?.discord_username ||
+              'Utilisateur Discord';
+
+            const rpName = [
+              request.rp_first_name,
+              request.rp_last_name
+            ]
+              .filter(Boolean)
+              .join(' ') || 'Non renseigné';
+
+            const canReview = request.status === 'pending';
+
+            return `
+              <article
+                class="request-card"
+                data-request-id="${escapeHtml(request.id)}"
+              >
+                <h2>
+                  Demande de ${escapeHtml(requesterName)}
+                </h2>
+
+                <span class="${getBadgeClass(
+                  escapeHtml(request.status)
+                )}">
+                  ${escapeHtml(
+                    statusLabels[request.status] || request.status
+                  )}
+                </span>
+
+                <div class="request-meta">
+                  <div>
+                    <strong>Type :</strong>
+                    ${escapeHtml(
+                      accountTypeLabels[
+                        request.requested_account_type
+                      ] || request.requested_account_type
+                    )}
+                  </div>
+
+                  <div>
+                    <strong>Nom RP :</strong>
+                    ${escapeHtml(rpName)}
+                  </div>
+
+                  <div>
+                    <strong>Fonction :</strong>
+                    ${escapeHtml(
+                      request.school_function || 'Non renseignée'
+                    )}
+                  </div>
+
+                  <div>
+                    <strong>Date :</strong>
+                    ${escapeHtml(formatDate(request.created_at))}
+                  </div>
+
+                  <div>
+                    <strong>ID demande :</strong>
+                    ${escapeHtml(request.id)}
+                  </div>
+
+                  <div>
+                    <strong>ID utilisateur :</strong>
+                    ${escapeHtml(request.requester_user_id)}
+                  </div>
+                </div>
+
+                <div class="motivation">
+                  <strong>Motivation :</strong><br>
+                  ${escapeHtml(request.motivation)}
+                </div>
+
+                ${
+                  request.administration_note
+                    ? `
+                      <div class="admin-note">
+                        <strong>Note administrative :</strong><br>
+                        ${escapeHtml(request.administration_note)}
+                      </div>
+                    `
+                    : ''
+                }
+
+                ${
+                  canReview
+                    ? `
+                      <div class="request-actions">
+                        <textarea
+                          class="admin-note-input"
+                          placeholder="Note administrative facultative"
+                          maxlength="1000"
+                        ></textarea>
+
+                        <button
+                          class="approve-button"
+                          data-action="approve"
+                          type="button"
+                        >
+                          Accepter la demande
+                        </button>
+
+                        <button
+                          class="refuse-button"
+                          data-action="refuse"
+                          type="button"
+                        >
+                          Refuser la demande
+                        </button>
+                      </div>
+                    `
+                    : ''
+                }
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      function applyFilters() {
+        const selectedStatus = statusFilter.value;
+        const selectedType = typeFilter.value;
+
+        const filteredRequests = allRequests.filter((request) => {
+          const statusMatches =
+            selectedStatus === 'all' ||
+            request.status === selectedStatus;
+
+          const typeMatches =
+            selectedType === 'all' ||
+            request.requested_account_type === selectedType;
+
+          return statusMatches && typeMatches;
+        });
+
+        renderRequests(filteredRequests);
+      }
+
+      async function loadRequests() {
+        requestList.innerHTML =
+          '<p class="loading">Chargement des demandes…</p>';
+
+        const result = await supabaseClient
+          .from('account_opening_requests')
+          .select(
+            [
+              'id',
+              'requester_user_id',
+              'requested_account_type',
+              'rp_first_name',
+              'rp_last_name',
+              'school_function',
+              'motivation',
+              'status',
+              'administration_note',
+              'created_at',
+              'updated_at',
+              'requester_profile:user_profiles!account_opening_requests_requester_user_id_fkey(discord_username)'
+            ].join(',')
+          )
+          .order('created_at', {
+            ascending: false
+          });
+
+        if (result.error) {
+          throw new Error(
+            `Impossible de charger les demandes : ${result.error.message}`
+          );
+        }
+
+        allRequests = result.data || [];
+        applyFilters();
+      }
+
+      async function updateRequest(requestId, nextStatus, note) {
+        const result = await supabaseClient
+          .from('account_opening_requests')
+          .update({
+            status: nextStatus,
+            administration_note: note || null,
+            reviewed_by: currentAdminUser.id,
+            reviewed_at: new Date().toISOString()
+          })
+          .eq('id', requestId)
+          .eq('status', 'pending')
+          .select('id, status')
+          .maybeSingle();
+
+        if (result.error) {
+          throw new Error(
+            `Impossible de modifier la demande : ${result.error.message}`
+          );
+        }
+
+        if (!result.data) {
+          throw new Error(
+            'La demande a déjà été traitée ou est introuvable.'
+          );
+        }
+
+        await loadRequests();
+      }
+
+      async function initializeAdminPanel() {
         try {
           if (!window.supabase) {
-            showStatus(
-              'La bibliothèque Supabase n’a pas été chargée.',
-              'error',
+            throw new Error(
+              'La bibliothèque Supabase n’a pas été chargée.'
             );
-            return;
           }
 
           if (
             SUPABASE_URL.includes('REMETS_') ||
             SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
           ) {
-            showStatus(
-              'Les valeurs Supabase ne sont pas remplacées.',
-              'error',
+            throw new Error(
+              'Les valeurs Supabase ne sont pas remplacées.'
             );
-            return;
           }
 
-          const supabaseClient =
-            window.supabase.createClient(
-              SUPABASE_URL,
-              SUPABASE_PUBLISHABLE_KEY,
-              {
-                auth: {
-                  flowType: 'implicit',
-                  persistSession: true,
-                  autoRefreshToken: true,
-                  detectSessionInUrl: true
-                }
-              },
-            );
+          supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY,
+            {
+              auth: {
+                flowType: 'implicit',
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
+            }
+          );
 
           const {
             data: sessionData,
@@ -136,95 +703,165 @@
           } = await supabaseClient.auth.getSession();
 
           if (sessionError) {
-            showStatus(
-              `Erreur de session : ${sessionError.message}`,
-              'error',
+            throw new Error(
+              `Erreur de session : ${sessionError.message}`
             );
-            return;
           }
 
-          if (!sessionData.session) {
-            showStatus(
-              'Aucune session Discord active. Connecte-toi d’abord sur la page principale.',
-              'error',
+          if (!sessionData.session?.user) {
+            throw new Error(
+              'Aucune session Discord active.'
             );
-            return;
           }
+
+          currentAdminUser = sessionData.session.user;
 
           const {
-            data: adminResult,
+            data: isAdmin,
             error: adminError
           } = await supabaseClient.rpc('is_bank_admin');
 
           if (adminError) {
-            showStatus(
-              `Erreur lors de la vérification administrateur : ${adminError.message}`,
-              'error',
+            throw new Error(
+              `Erreur de vérification administrateur : ${adminError.message}`
             );
-            return;
           }
 
-          if (adminResult !== true) {
-            showStatus(
-              'La session est active, mais cet utilisateur n’est pas administrateur.',
-              'error',
+          if (isAdmin !== true) {
+            throw new Error(
+              'Accès refusé : cet utilisateur n’est pas administrateur.'
             );
-            resultElement.textContent =
-              `Résultat reçu : ${JSON.stringify(adminResult)}`;
-            return;
           }
 
-          const {
-            data: requests,
-            error: requestsError
-          } = await supabaseClient
-            .from('account_opening_requests')
-            .select(
-              [
-                'id',
-                'requester_user_id',
-                'requested_account_type',
-                'status',
-                'created_at'
-              ].join(','),
-            )
-            .order('created_at', {
-              ascending: false
-            });
-
-          if (requestsError) {
-            showStatus(
-              `Administrateur reconnu, mais lecture des demandes impossible : ${requestsError.message}`,
-              'error',
-            );
-            return;
-          }
-
-          showStatus(
-            'Administrateur reconnu et demandes accessibles.',
-            'success',
+          adminContent.hidden = false;
+          setStatus(
+            'Administrateur reconnu. Chargement du panneau…',
+            'success'
           );
 
-          resultElement.textContent = JSON.stringify(
-            {
-              admin: adminResult,
-              nombre_de_demandes: requests.length,
-              demandes: requests
-            },
-            null,
-            2,
+          await loadRequests();
+
+          setStatus(
+            'Panneau administrateur prêt.',
+            'success'
           );
         } catch (error) {
-          showStatus(
+          adminContent.hidden = true;
+
+          setStatus(
             error instanceof Error
-              ? `Erreur inattendue : ${error.message}`
+              ? error.message
               : 'Erreur inattendue.',
-            'error',
+            'error'
           );
         }
       }
 
-      runAdminTest();
+      requestList.addEventListener('click', async (event) => {
+        const button = event.target.closest('button[data-action]');
+
+        if (!button) {
+          return;
+        }
+
+        const card = button.closest('[data-request-id]');
+
+        if (!card) {
+          return;
+        }
+
+        const requestId = card.dataset.requestId;
+        const noteInput = card.querySelector('.admin-note-input');
+        const note = noteInput ? noteInput.value.trim() : '';
+        const action = button.dataset.action;
+
+        const nextStatus =
+          action === 'approve' ? 'approved' : 'refused';
+
+        const confirmationText =
+          action === 'approve'
+            ? 'Confirmer l’acceptation de cette demande ?'
+            : 'Confirmer le refus de cette demande ?';
+
+        if (!window.confirm(confirmationText)) {
+          return;
+        }
+
+        button.disabled = true;
+
+        try {
+          await updateRequest(
+            requestId,
+            nextStatus,
+            note
+          );
+
+          setStatus(
+            `Demande ${action === 'approve' ? 'acceptée' : 'refusée'} avec succès.`,
+            'success'
+          );
+        } catch (error) {
+          button.disabled = false;
+
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : 'Erreur pendant le traitement.',
+            'error'
+          );
+        }
+      });
+
+      refreshButton.addEventListener('click', async () => {
+        refreshButton.disabled = true;
+
+        try {
+          await loadRequests();
+
+          setStatus(
+            'Demandes actualisées.',
+            'success'
+          );
+        } catch (error) {
+          setStatus(
+            error instanceof Error
+              ? error.message
+              : 'Erreur pendant l’actualisation.',
+            'error'
+          );
+        } finally {
+          refreshButton.disabled = false;
+        }
+      });
+
+      applyFilterButton.addEventListener(
+        'click',
+        applyFilters
+      );
+
+      logoutButton.addEventListener('click', async () => {
+        if (!supabaseClient) {
+          return;
+        }
+
+        logoutButton.disabled = true;
+
+        const { error } =
+          await supabaseClient.auth.signOut();
+
+        if (error) {
+          setStatus(
+            `Erreur de déconnexion : ${error.message}`,
+            'error'
+          );
+          logoutButton.disabled = false;
+          return;
+        }
+
+        window.location.href = './index.html';
+      });
+
+      void initializeAdminPanel();
     </script>
   </body>
 </html>
