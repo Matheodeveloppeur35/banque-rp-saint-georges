@@ -63,7 +63,8 @@
         color: #cbd5e1;
       }
 
-      .header-actions {
+      .header-actions,
+      .request-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.6rem;
@@ -80,23 +81,23 @@
 
       .status {
         padding: 0.9rem 1rem;
+        border: 1px solid #3b82f6;
         border-radius: 0.7rem;
         color: #bfdbfe;
         background: rgba(30, 64, 175, 0.25);
-        border: 1px solid #3b82f6;
         line-height: 1.5;
       }
 
       .status.success {
+        border-color: #22c55e;
         color: #bbf7d0;
         background: rgba(22, 101, 52, 0.25);
-        border-color: #22c55e;
       }
 
       .status.error {
+        border-color: #ef4444;
         color: #fecaca;
         background: rgba(127, 29, 29, 0.25);
-        border-color: #ef4444;
       }
 
       .toolbar {
@@ -154,7 +155,6 @@
       }
 
       button:focus-visible,
-      input:focus-visible,
       select:focus-visible,
       textarea:focus-visible {
         outline: 3px solid #93c5fd;
@@ -235,14 +235,11 @@
       }
 
       .admin-note {
-        color: #fde68a;
         border: 1px solid rgba(251, 191, 36, 0.25);
+        color: #fde68a;
       }
 
       .request-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
         margin-top: 1rem;
       }
 
@@ -279,14 +276,10 @@
         background: #475569;
       }
 
-      .empty {
+      .empty,
+      .loading {
         padding: 2rem 1rem;
         color: #94a3b8;
-        text-align: center;
-      }
-
-      .loading {
-        color: #bfdbfe;
         text-align: center;
       }
 
@@ -335,9 +328,7 @@
         <section class="panel">
           <div class="toolbar">
             <div class="field">
-              <label for="status-filter">
-                Filtrer par statut
-              </label>
+              <label for="status-filter">Filtrer par statut</label>
 
               <select id="status-filter">
                 <option value="all">Toutes les demandes</option>
@@ -349,9 +340,7 @@
             </div>
 
             <div class="field">
-              <label for="type-filter">
-                Filtrer par type
-              </label>
+              <label for="type-filter">Filtrer par type</label>
 
               <select id="type-filter">
                 <option value="all">Tous les types</option>
@@ -374,7 +363,8 @@
         </section>
 
         <section class="panel">
-          <div id="request-count">Demandes : 0</div>
+          <div id="request-count">Demandes affichées : 0</div>
+
           <div id="request-list" class="request-list">
             <p class="loading">Chargement des demandes…</p>
           </div>
@@ -385,8 +375,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
-      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+      const SUPABASE_URL = 'REMETS_TA_PROJECT_URL';
+      const SUPABASE_PUBLISHABLE_KEY = 'REMETS_TA_CLE_PUBLISHABLE';
 
       const statusElement = document.getElementById('status');
       const adminContent = document.getElementById('admin-content');
@@ -403,7 +393,6 @@
       );
 
       let supabaseClient = null;
-      let currentAdminUser = null;
       let allRequests = [];
 
       const accountTypeLabels = {
@@ -445,144 +434,6 @@
         return new Date(value).toLocaleString('fr-FR');
       }
 
-      function getBadgeClass(status) {
-        return `badge badge-${status}`;
-      }
-
-      function renderRequests(requests) {
-        requestCount.textContent =
-          `Demandes affichées : ${requests.length}`;
-
-        if (requests.length === 0) {
-          requestList.innerHTML = `
-            <p class="empty">
-              Aucune demande ne correspond aux filtres sélectionnés.
-            </p>
-          `;
-          return;
-        }
-
-        requestList.innerHTML = requests
-          .map((request) => {
-            const requesterName =
-              request.requester_profile?.discord_username ||
-              'Utilisateur Discord';
-
-            const rpName = [
-              request.rp_first_name,
-              request.rp_last_name
-            ]
-              .filter(Boolean)
-              .join(' ') || 'Non renseigné';
-
-            const canReview = request.status === 'pending';
-
-            return `
-              <article
-                class="request-card"
-                data-request-id="${escapeHtml(request.id)}"
-              >
-                <h2>
-                  Demande de ${escapeHtml(requesterName)}
-                </h2>
-
-                <span class="${getBadgeClass(
-                  escapeHtml(request.status)
-                )}">
-                  ${escapeHtml(
-                    statusLabels[request.status] || request.status
-                  )}
-                </span>
-
-                <div class="request-meta">
-                  <div>
-                    <strong>Type :</strong>
-                    ${escapeHtml(
-                      accountTypeLabels[
-                        request.requested_account_type
-                      ] || request.requested_account_type
-                    )}
-                  </div>
-
-                  <div>
-                    <strong>Nom RP :</strong>
-                    ${escapeHtml(rpName)}
-                  </div>
-
-                  <div>
-                    <strong>Fonction :</strong>
-                    ${escapeHtml(
-                      request.school_function || 'Non renseignée'
-                    )}
-                  </div>
-
-                  <div>
-                    <strong>Date :</strong>
-                    ${escapeHtml(formatDate(request.created_at))}
-                  </div>
-
-                  <div>
-                    <strong>ID demande :</strong>
-                    ${escapeHtml(request.id)}
-                  </div>
-
-                  <div>
-                    <strong>ID utilisateur :</strong>
-                    ${escapeHtml(request.requester_user_id)}
-                  </div>
-                </div>
-
-                <div class="motivation">
-                  <strong>Motivation :</strong><br>
-                  ${escapeHtml(request.motivation)}
-                </div>
-
-                ${
-                  request.administration_note
-                    ? `
-                      <div class="admin-note">
-                        <strong>Note administrative :</strong><br>
-                        ${escapeHtml(request.administration_note)}
-                      </div>
-                    `
-                    : ''
-                }
-
-                ${
-                  canReview
-                    ? `
-                      <div class="request-actions">
-                        <textarea
-                          class="admin-note-input"
-                          placeholder="Note administrative facultative"
-                          maxlength="1000"
-                        ></textarea>
-
-                        <button
-                          class="approve-button"
-                          data-action="approve"
-                          type="button"
-                        >
-                          Accepter la demande
-                        </button>
-
-                        <button
-                          class="refuse-button"
-                          data-action="refuse"
-                          type="button"
-                        >
-                          Refuser la demande
-                        </button>
-                      </div>
-                    `
-                    : ''
-                }
-              </article>
-            `;
-          })
-          .join('');
-      }
-
       function applyFilters() {
         const selectedStatus = statusFilter.value;
         const selectedType = typeFilter.value;
@@ -600,6 +451,134 @@
         });
 
         renderRequests(filteredRequests);
+      }
+
+      function renderRequests(requests) {
+        requestCount.textContent =
+          `Demandes affichées : ${requests.length}`;
+
+        if (requests.length === 0) {
+          requestList.innerHTML = `
+            <p class="empty">
+              Aucune demande ne correspond aux filtres sélectionnés.
+            </p>
+          `;
+          return;
+        }
+
+        requestList.innerHTML = requests.map((request) => {
+          const requesterName =
+            request.requester_profile?.discord_username ||
+            'Utilisateur Discord';
+
+          const rpName = [
+            request.rp_first_name,
+            request.rp_last_name
+          ]
+            .filter(Boolean)
+            .join(' ') || 'Non renseigné';
+
+          const isPending = request.status === 'pending';
+
+          return `
+            <article
+              class="request-card"
+              data-request-id="${escapeHtml(request.id)}"
+            >
+              <h2>Demande de ${escapeHtml(requesterName)}</h2>
+
+              <span class="badge badge-${escapeHtml(request.status)}">
+                ${escapeHtml(
+                  statusLabels[request.status] || request.status
+                )}
+              </span>
+
+              <div class="request-meta">
+                <div>
+                  <strong>Type :</strong>
+                  ${escapeHtml(
+                    accountTypeLabels[
+                      request.requested_account_type
+                    ] || request.requested_account_type
+                  )}
+                </div>
+
+                <div>
+                  <strong>Nom RP :</strong>
+                  ${escapeHtml(rpName)}
+                </div>
+
+                <div>
+                  <strong>Fonction :</strong>
+                  ${escapeHtml(
+                    request.school_function || 'Non renseignée'
+                  )}
+                </div>
+
+                <div>
+                  <strong>Date :</strong>
+                  ${escapeHtml(formatDate(request.created_at))}
+                </div>
+
+                <div>
+                  <strong>ID demande :</strong>
+                  ${escapeHtml(request.id)}
+                </div>
+
+                <div>
+                  <strong>ID utilisateur :</strong>
+                  ${escapeHtml(request.requester_user_id)}
+                </div>
+              </div>
+
+              <div class="motivation">
+                <strong>Motivation :</strong><br>
+                ${escapeHtml(request.motivation)}
+              </div>
+
+              ${
+                request.administration_note
+                  ? `
+                    <div class="admin-note">
+                      <strong>Note administrative :</strong><br>
+                      ${escapeHtml(request.administration_note)}
+                    </div>
+                  `
+                  : ''
+              }
+
+              ${
+                isPending
+                  ? `
+                    <div class="request-actions">
+                      <textarea
+                        class="admin-note-input"
+                        maxlength="1000"
+                        placeholder="Note administrative facultative"
+                      ></textarea>
+
+                      <button
+                        class="approve-button"
+                        data-action="approve"
+                        type="button"
+                      >
+                        Accepter et créer le compte
+                      </button>
+
+                      <button
+                        class="refuse-button"
+                        data-action="refuse"
+                        type="button"
+                      >
+                        Refuser la demande
+                      </button>
+                    </div>
+                  `
+                  : ''
+              }
+            </article>
+          `;
+        }).join('');
       }
 
       async function loadRequests() {
@@ -638,13 +617,35 @@
         applyFilters();
       }
 
-      async function updateRequest(requestId, nextStatus, note) {
+      async function approveRequest(requestId) {
+        const result = await supabaseClient.rpc(
+          'approve_account_opening_request',
+          {
+            p_request_id: requestId
+          }
+        );
+
+        if (result.error) {
+          throw new Error(
+            `Impossible d’accepter la demande : ${result.error.message}`
+          );
+        }
+
+        if (!result.data?.success) {
+          throw new Error(
+            'La fonction serveur n’a pas confirmé la création du compte.'
+          );
+        }
+
+        return result.data;
+      }
+
+      async function refuseRequest(requestId, note) {
         const result = await supabaseClient
           .from('account_opening_requests')
           .update({
-            status: nextStatus,
+            status: 'refused',
             administration_note: note || null,
-            reviewed_by: currentAdminUser.id,
             reviewed_at: new Date().toISOString()
           })
           .eq('id', requestId)
@@ -654,7 +655,7 @@
 
         if (result.error) {
           throw new Error(
-            `Impossible de modifier la demande : ${result.error.message}`
+            `Impossible de refuser la demande : ${result.error.message}`
           );
         }
 
@@ -664,7 +665,7 @@
           );
         }
 
-        await loadRequests();
+        return result.data;
       }
 
       async function initializeAdminPanel() {
@@ -714,8 +715,6 @@
             );
           }
 
-          currentAdminUser = sessionData.session.user;
-
           const {
             data: isAdmin,
             error: adminError
@@ -734,10 +733,6 @@
           }
 
           adminContent.hidden = false;
-          setStatus(
-            'Administrateur reconnu. Chargement du panneau…',
-            'success'
-          );
 
           await loadRequests();
 
@@ -758,29 +753,36 @@
       }
 
       requestList.addEventListener('click', async (event) => {
-        const button = event.target.closest('button[data-action]');
+        const button = event.target.closest(
+          'button[data-action]'
+        );
 
         if (!button) {
           return;
         }
 
-        const card = button.closest('[data-request-id]');
+        const card = button.closest(
+          '[data-request-id]'
+        );
 
         if (!card) {
           return;
         }
 
         const requestId = card.dataset.requestId;
-        const noteInput = card.querySelector('.admin-note-input');
-        const note = noteInput ? noteInput.value.trim() : '';
-        const action = button.dataset.action;
+        const noteInput = card.querySelector(
+          '.admin-note-input'
+        );
 
-        const nextStatus =
-          action === 'approve' ? 'approved' : 'refused';
+        const note = noteInput
+          ? noteInput.value.trim()
+          : '';
+
+        const action = button.dataset.action;
 
         const confirmationText =
           action === 'approve'
-            ? 'Confirmer l’acceptation de cette demande ?'
+            ? 'Confirmer l’acceptation et la création du compte ?'
             : 'Confirmer le refus de cette demande ?';
 
         if (!window.confirm(confirmationText)) {
@@ -790,16 +792,25 @@
         button.disabled = true;
 
         try {
-          await updateRequest(
-            requestId,
-            nextStatus,
-            note
-          );
+          if (action === 'approve') {
+            const result = await approveRequest(requestId);
 
-          setStatus(
-            `Demande ${action === 'approve' ? 'acceptée' : 'refusée'} avec succès.`,
-            'success'
-          );
+            await loadRequests();
+
+            setStatus(
+              `Demande acceptée. Compte créé : ${result.account_number}.`,
+              'success'
+            );
+          } else {
+            await refuseRequest(requestId, note);
+
+            await loadRequests();
+
+            setStatus(
+              'Demande refusée avec succès.',
+              'success'
+            );
+          }
         } catch (error) {
           button.disabled = false;
 
