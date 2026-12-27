@@ -1,1174 +1,1196 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Banque RP Saint Georges Coccinet — simulation bancaire fictive."
-    />
-    <meta name="theme-color" content="#0f172a" />
-    <title>Banque RP Saint Georges Coccinet</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Banque RP Saint Georges Coccinet — simulation bancaire fictive."
+  >
+  <meta name="theme-color" content="#0f172a">
+  <title>Banque RP Saint Georges Coccinet</title>
 
-    <style>
-      :root {
-        font-family: Arial, Helvetica, sans-serif;
-        color: #e2e8f0;
-        background: #0f172a;
-      }
+  <style>
+    :root {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #e2e8f0;
+      background: #0f172a;
+    }
 
-      * {
-        box-sizing: border-box;
-      }
+    * {
+      box-sizing: border-box;
+    }
 
-      html,
-      body {
-        min-width: 320px;
-        min-height: 100%;
-        margin: 0;
-      }
+    html,
+    body {
+      min-width: 320px;
+      min-height: 100%;
+      margin: 0;
+    }
 
-      body {
-        min-height: 100vh;
-        background:
-          radial-gradient(
-            circle at top left,
-            rgba(30, 64, 175, 0.45),
-            transparent 34rem
-          ),
-          linear-gradient(
-            135deg,
-            #0f172a 0%,
-            #172554 50%,
-            #0f172a 100%
-          );
-      }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(
+          circle at top left,
+          rgba(30, 64, 175, 0.45),
+          transparent 34rem
+        ),
+        linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #172554 50%,
+          #0f172a 100%
+        );
+    }
 
-      .page {
-        width: min(100% - 2rem, 64rem);
-        margin: 0 auto;
-        padding: 2rem 0 3rem;
-      }
+    .page {
+      width: min(100% - 2rem, 64rem);
+      margin: 0 auto;
+      padding: 2rem 0 3rem;
+    }
 
-      .card {
-        padding: clamp(1.5rem, 5vw, 3rem);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 1.5rem;
-        background: rgba(15, 23, 42, 0.9);
-        box-shadow:
-          0 1.5rem 4rem rgba(2, 6, 23, 0.4),
-          inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      }
+    .card {
+      padding: clamp(1.5rem, 5vw, 3rem);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 1.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow:
+        0 1.5rem 4rem rgba(2, 6, 23, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
 
-      .login-card {
-        max-width: 46rem;
-        margin: 0 auto;
-        text-align: center;
-      }
+    .login-card {
+      max-width: 46rem;
+      margin: 0 auto;
+      text-align: center;
+    }
 
-      .logo {
-        display: grid;
-        width: 4.5rem;
-        height: 4.5rem;
-        margin: 0 auto 1.5rem;
-        place-items: center;
-        border-radius: 1.25rem;
-        color: #ffffff;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        font-size: 2rem;
-        font-weight: 800;
-      }
+    .logo {
+      display: grid;
+      width: 4.5rem;
+      height: 4.5rem;
+      margin: 0 auto 1.5rem;
+      place-items: center;
+      border-radius: 1.25rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      font-size: 2rem;
+      font-weight: 800;
+    }
 
-      .eyebrow {
-        margin: 0 0 0.75rem;
-        color: #93c5fd;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
 
-      h1 {
-        margin: 0;
-        color: #f8fafc;
-        font-size: clamp(1.75rem, 6vw, 2.75rem);
-        line-height: 1.1;
-      }
+    h1 {
+      margin: 0;
+      color: #f8fafc;
+      font-size: clamp(1.75rem, 6vw, 2.75rem);
+      line-height: 1.1;
+    }
 
-      h2 {
-        margin: 0;
-        color: #f8fafc;
-        font-size: 1.25rem;
-      }
+    h2 {
+      margin: 0;
+      color: #f8fafc;
+      font-size: 1.25rem;
+    }
 
-      .subtitle,
-      .intro {
-        color: #cbd5e1;
-        line-height: 1.6;
-      }
+    .subtitle,
+    .intro {
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
 
-      .subtitle {
-        margin: 1rem 0 0;
-        font-size: 1.05rem;
-      }
+    .subtitle {
+      margin: 1rem 0 0;
+      font-size: 1.05rem;
+    }
 
-      .intro {
-        margin: 1.5rem auto 0;
-      }
+    .intro {
+      margin: 1.5rem auto 0;
+    }
 
-      .button-row {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem;
-        margin-top: 1.5rem;
-      }
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
 
-      button {
-        min-height: 2.8rem;
-        padding: 0.75rem 1.25rem;
-        border: 0;
-        border-radius: 0.75rem;
-        color: #ffffff;
-        background: #5865f2;
-        font: inherit;
-        font-weight: 700;
-        cursor: pointer;
-      }
+    button {
+      min-height: 2.8rem;
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 0.75rem;
+      color: #ffffff;
+      background: #5865f2;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-      button:hover:not(:disabled) {
-        background: #4752c4;
-      }
+    button:hover:not(:disabled) {
+      background: #4752c4;
+    }
 
-      button:focus-visible,
-      input:focus-visible,
-      select:focus-visible,
-      textarea:focus-visible {
-        outline: 3px solid #93c5fd;
-        outline-offset: 3px;
-      }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 3px;
+    }
 
-      button:disabled {
-        cursor: wait;
-        opacity: 0.6;
-      }
+    button:disabled {
+      cursor: wait;
+      opacity: 0.6;
+    }
 
-      .secondary-button {
-        background: #1d4ed8;
-      }
+    .secondary-button {
+      background: #1d4ed8;
+    }
 
-      .status,
-      .user-panel,
-      .pending-panel,
-      .request-panel,
-      .fiction-notice {
-        margin-top: 1.5rem;
-        padding: 1rem;
-        border-radius: 0.75rem;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
-      }
+    .status,
+    .user-panel,
+    .pending-panel,
+    .request-panel,
+    .fiction-notice {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
 
-      .status {
-        border: 1px solid #3b82f6;
-        color: #bfdbfe;
-        background: rgba(30, 64, 175, 0.2);
-      }
+    .status {
+      border: 1px solid #3b82f6;
+      color: #bfdbfe;
+      background: rgba(30, 64, 175, 0.2);
+    }
 
-      .status.success {
-        border-color: #22c55e;
-        color: #bbf7d0;
-        background: rgba(22, 101, 52, 0.22);
-      }
+    .status.success {
+      border-color: #22c55e;
+      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.22);
+    }
 
-      .status.error {
-        border-color: #ef4444;
-        color: #fecaca;
-        background: rgba(127, 29, 29, 0.22);
-      }
+    .status.error {
+      border-color: #ef4444;
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.22);
+    }
 
-      .user-panel,
-      .dashboard,
-      .pending-panel,
-      .request-panel {
-        display: none;
-      }
+    .user-panel,
+    .dashboard,
+    .pending-panel,
+    .request-panel {
+      display: none;
+    }
 
-      .visible {
-        display: block;
-      }
+    .visible {
+      display: block;
+    }
 
-      .user-panel {
-        border: 1px solid rgba(96, 165, 250, 0.35);
-        background: rgba(30, 64, 175, 0.16);
-      }
+    .user-panel {
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(30, 64, 175, 0.16);
+    }
 
-      .user-name {
-        margin: 0;
-        color: #f8fafc;
-        font-size: 1.15rem;
-        font-weight: 700;
-      }
+    .user-name {
+      margin: 0;
+      color: #f8fafc;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
 
-      .user-info {
-        margin: 0.5rem 0 0;
-        color: #cbd5e1;
-        font-size: 0.9rem;
-      }
+    .user-info {
+      margin: 0.5rem 0 0;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
 
-      .pending-panel {
-        border: 1px solid rgba(251, 191, 36, 0.5);
-        color: #fef3c7;
-        background: rgba(120, 53, 15, 0.3);
-      }
+    .pending-panel {
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      background: rgba(120, 53, 15, 0.3);
+    }
 
-      .pending-panel p {
-        margin: 0.75rem 0 0;
-      }
+    .pending-panel p {
+      margin: 0.75rem 0 0;
+    }
 
-      .dashboard {
-        margin-top: 1.5rem;
-      }
+    .dashboard {
+      margin-top: 1.5rem;
+    }
 
+    .dashboard-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .dashboard-header p {
+      margin: 0.5rem 0 0;
+      color: #cbd5e1;
+    }
+
+    .history-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: #bfdbfe;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .history-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .balance-card {
+      margin-top: 1rem;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      box-shadow: 0 1rem 2rem rgba(30, 64, 175, 0.25);
+    }
+
+    .balance-label {
+      margin: 0;
+      color: #bfdbfe;
+      font-size: 0.9rem;
+    }
+
+    .balance-value {
+      margin: 0.5rem 0 0;
+      color: #ffffff;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      font-weight: 800;
+    }
+
+    .balance-currency {
+      margin: 0.5rem 0 0;
+      color: #dbeafe;
+    }
+
+    .account-grid,
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .info-card {
+      padding: 1rem;
+      border: 1px solid #334155;
+      border-radius: 0.85rem;
+      background: rgba(30, 41, 59, 0.72);
+    }
+
+    .info-label {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 0.8rem;
+    }
+
+    .info-value {
+      margin: 0.4rem 0 0;
+      color: #f8fafc;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .bonus-card {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 0.85rem;
+      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.2);
+    }
+
+    .bonus-card strong {
+      color: #ffffff;
+    }
+
+    .request-panel {
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .request-panel p {
+      color: #cbd5e1;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      color: #dbeafe;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: 0.65rem;
+      padding: 0.75rem;
+      color: #e2e8f0;
+      background: #0f172a;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 8rem;
+      resize: vertical;
+    }
+
+    .request-result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 0.65rem;
+      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.2);
+    }
+
+    .fiction-notice {
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.22);
+    }
+
+    .footer {
+      margin-top: 1.5rem;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 650px) {
       .dashboard-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 1rem;
-      }
-
-      .dashboard-header p {
-        margin: 0.5rem 0 0;
-        color: #cbd5e1;
-      }
-
-      .balance-card {
-        margin-top: 1rem;
-        padding: 1.5rem;
-        border-radius: 1rem;
-        background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
-        box-shadow: 0 1rem 2rem rgba(30, 64, 175, 0.25);
-      }
-
-      .balance-label {
-        margin: 0;
-        color: #bfdbfe;
-        font-size: 0.9rem;
-      }
-
-      .balance-value {
-        margin: 0.5rem 0 0;
-        color: #ffffff;
-        font-size: clamp(2rem, 7vw, 3.5rem);
-        font-weight: 800;
-      }
-
-      .balance-currency {
-        margin: 0.5rem 0 0;
-        color: #dbeafe;
-      }
-
-      .account-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-        margin-top: 1rem;
-      }
-
-      .info-card {
-        padding: 1rem;
-        border: 1px solid #334155;
-        border-radius: 0.85rem;
-        background: rgba(30, 41, 59, 0.72);
-      }
-
-      .info-label {
-        margin: 0;
-        color: #94a3b8;
-        font-size: 0.8rem;
-      }
-
-      .info-value {
-        margin: 0.4rem 0 0;
-        color: #f8fafc;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-      }
-
-      .bonus-card {
-        margin-top: 1rem;
-        padding: 1rem;
-        border: 1px solid rgba(74, 222, 128, 0.35);
-        border-radius: 0.85rem;
-        color: #bbf7d0;
-        background: rgba(22, 101, 52, 0.2);
-      }
-
-      .bonus-card strong {
-        color: #ffffff;
-      }
-
-      .request-panel {
-        border: 1px solid rgba(96, 165, 250, 0.4);
-        background: rgba(15, 23, 42, 0.65);
-      }
-
-      .request-panel p {
-        color: #cbd5e1;
-      }
-
-      .form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-        margin-top: 1rem;
-      }
-
-      .form-group {
-        display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+      }
+
+      .account-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
       }
 
       .full-width {
-        grid-column: 1 / -1;
+        grid-column: auto;
       }
 
-      label {
-        color: #dbeafe;
-        font-size: 0.9rem;
-        font-weight: 700;
+      .button-row {
+        flex-direction: column;
       }
 
-      input,
-      select,
-      textarea {
+      button {
         width: 100%;
-        border: 1px solid #475569;
-        border-radius: 0.65rem;
-        padding: 0.75rem;
-        color: #e2e8f0;
-        background: #0f172a;
-        font: inherit;
       }
+    }
+  </style>
+</head>
 
-      textarea {
-        min-height: 8rem;
-        resize: vertical;
-      }
+<body>
+  <main class="page">
+    <section id="login-view" class="card login-card">
+      <div class="logo" aria-hidden="true">€</div>
 
-      .request-result {
-        margin-top: 1rem;
-        padding: 1rem;
-        border: 1px solid rgba(74, 222, 128, 0.35);
-        border-radius: 0.65rem;
-        color: #bbf7d0;
-        background: rgba(22, 101, 52, 0.2);
-      }
+      <p class="eyebrow">Simulation bancaire fictive</p>
 
-      .fiction-notice {
-        border: 1px solid rgba(74, 222, 128, 0.3);
-        color: #bbf7d0;
-        background: rgba(22, 101, 52, 0.22);
-      }
+      <h1>Banque RP Saint Georges Coccinet</h1>
 
-      .footer {
-        margin-top: 1.5rem;
-        color: #94a3b8;
-        font-size: 0.8rem;
-        text-align: center;
-      }
+      <p class="subtitle">
+        Ensemble Scolaire Saint Georges Coccinet
+      </p>
 
-      @media (max-width: 650px) {
-        .dashboard-header {
-          flex-direction: column;
-        }
+      <p class="intro">
+        Bienvenue sur votre espace bancaire RP. Connectez-vous avec Discord
+        pour accéder à la plateforme.
+      </p>
 
-        .account-grid,
-        .form-grid {
-          grid-template-columns: 1fr;
-        }
+      <div class="button-row">
+        <button id="login-button" type="button">
+          Se connecter avec Discord
+        </button>
+      </div>
 
-        .full-width {
-          grid-column: auto;
-        }
+      <div id="login-status" class="status">
+        Aucune session. Cliquez sur le bouton Discord.
+      </div>
 
-        .button-row {
-          flex-direction: column;
-        }
+      <div class="fiction-notice">
+        Aucun argent réel n’est utilisé. Cette plateforme est une
+        simulation bancaire fictive destinée à un jeu de rôle scolaire.
+      </div>
 
-        button {
-          width: 100%;
-        }
-      }
-    </style>
-  </head>
+      <p class="footer">
+        DOCUMENT FICTIF — JEU DE RÔLE SCOLAIRE
+      </p>
+    </section>
 
-  <body>
-    <main class="page">
-      <section id="login-view" class="card login-card">
-        <div class="logo" aria-hidden="true">€</div>
+    <section id="app-view" class="card" hidden>
+      <div class="dashboard-header">
+        <div>
+          <p class="eyebrow">Espace bancaire personnel</p>
+          <h1>Tableau de bord</h1>
+          <p id="welcome-text"></p>
+        </div>
 
-        <p class="eyebrow">Simulation bancaire fictive</p>
+        <button id="logout-button" class="secondary-button" type="button">
+          Se déconnecter
+        </button>
+      </div>
 
-        <h1>Banque RP Saint Georges Coccinet</h1>
+      <div id="app-status" class="status">
+        Chargement de votre espace bancaire…
+      </div>
 
-        <p class="subtitle">
-          Ensemble Scolaire Saint Georges Coccinet
+      <div id="profile-panel" class="user-panel visible">
+        <p id="profile-name" class="user-name"></p>
+        <p id="profile-id" class="user-info"></p>
+        <p id="profile-status" class="user-info"></p>
+        <p id="profile-date" class="user-info"></p>
+      </div>
+
+      <section id="pending-panel" class="pending-panel">
+        <h2>Votre compte bancaire est en attente</h2>
+
+        <p>
+          Votre profil Discord est reconnu, mais votre compte bancaire
+          n’est pas encore actif.
         </p>
 
-        <p class="intro">
-          Bienvenue sur votre espace bancaire RP. Connectez-vous avec Discord
-          pour accéder à la plateforme.
-        </p>
-
-        <div class="button-row">
-          <button id="login-button" type="button">
-            Se connecter avec Discord
-          </button>
-        </div>
-
-        <div id="login-status" class="status">
-          Aucune session. Cliquez sur le bouton Discord.
-        </div>
-
-        <div class="fiction-notice">
-          Aucun argent réel n’est utilisé. Cette plateforme est une
-          simulation bancaire fictive destinée à un jeu de rôle scolaire.
-        </div>
-
-        <p class="footer">
-          DOCUMENT FICTIF — JEU DE RÔLE SCOLAIRE
+        <p>
+          Vous pouvez envoyer une demande d’ouverture à l’administration.
         </p>
       </section>
 
-      <section id="app-view" class="card" hidden>
-        <div class="dashboard-header">
-          <div>
-            <p class="eyebrow">Espace bancaire personnel</p>
-            <h1>Tableau de bord</h1>
-            <p id="welcome-text"></p>
-          </div>
+      <section id="request-panel" class="request-panel">
+        <h2>Demander l’ouverture d’un compte</h2>
 
-          <button id="logout-button" class="secondary-button" type="button">
-            Se déconnecter
-          </button>
-        </div>
-
-        <div id="app-status" class="status">
-          Chargement de votre espace bancaire…
-        </div>
-
-        <div id="profile-panel" class="user-panel visible">
-          <p id="profile-name" class="user-name"></p>
-          <p id="profile-id" class="user-info"></p>
-          <p id="profile-status" class="user-info"></p>
-          <p id="profile-date" class="user-info"></p>
-        </div>
-
-        <section id="pending-panel" class="pending-panel">
-          <h2>Votre compte bancaire est en attente</h2>
-
-          <p>
-            Votre profil Discord est reconnu, mais votre compte bancaire
-            n’est pas encore actif.
-          </p>
-
-          <p>
-            Vous pouvez envoyer une demande d’ouverture à l’administration.
-          </p>
-        </section>
-
-        <section id="request-panel" class="request-panel">
-          <h2>Demander l’ouverture d’un compte</h2>
-
-          <p>
-            La demande sera examinée manuellement par l’administration.
-          </p>
-
-          <form id="opening-request-form">
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="account-type">Type de compte</label>
-
-                <select id="account-type" required>
-                  <option value="student">Élève</option>
-                  <option value="staff">Personnel</option>
-                  <option value="management">Direction</option>
-                  <option value="association">Association</option>
-                  <option value="club">Club</option>
-                  <option value="administration">Administration</option>
-                  <option value="external_partner">
-                    Partenaire extérieur
-                  </option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="school-function">Fonction scolaire</label>
-
-                <input
-                  id="school-function"
-                  type="text"
-                  maxlength="160"
-                  placeholder="Ex. Élève, professeur, AED…"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="rp-first-name">Prénom RP</label>
-
-                <input
-                  id="rp-first-name"
-                  type="text"
-                  maxlength="80"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="rp-last-name">Nom RP</label>
-
-                <input
-                  id="rp-last-name"
-                  type="text"
-                  maxlength="80"
-                />
-              </div>
-
-              <div class="form-group full-width">
-                <label for="motivation">Motivation</label>
-
-                <textarea
-                  id="motivation"
-                  minlength="10"
-                  maxlength="1000"
-                  required
-                  placeholder="Expliquez votre demande."
-                ></textarea>
-              </div>
-            </div>
-
-            <div class="button-row">
-              <button id="submit-request-button" type="submit">
-                Envoyer la demande
-              </button>
-            </div>
-          </form>
-
-          <div id="request-result" class="request-result" hidden></div>
-        </section>
-
-        <section id="dashboard" class="dashboard">
-          <div class="balance-card">
-            <p class="balance-label">Solde disponible</p>
-            <p id="balance-value" class="balance-value">0,00 € RP</p>
-            <p class="balance-currency">
-              Solde fictif — aucun argent réel
-            </p>
-          </div>
-
-          <div class="account-grid">
-            <div class="info-card">
-              <p class="info-label">Numéro de compte RP</p>
-              <p id="account-number" class="info-value">—</p>
-            </div>
-
-            <div class="info-card">
-              <p class="info-label">IBAN RP</p>
-              <p id="account-iban" class="info-value">—</p>
-            </div>
-
-            <div class="info-card">
-              <p class="info-label">Type de compte</p>
-              <p id="account-type-label" class="info-value">—</p>
-            </div>
-
-            <div class="info-card">
-              <p class="info-label">Ouverture du compte</p>
-              <p id="account-opened-date" class="info-value">—</p>
-            </div>
-          </div>
-
-          <div id="bonus-card" class="bonus-card" hidden>
-            <strong>Prime de bienvenue</strong>
-            <br />
-            <span id="bonus-text"></span>
-          </div>
-        </section>
-
-        <div class="fiction-notice">
-          Aucun argent réel n’est utilisé. Cette plateforme est une
-          simulation bancaire fictive destinée à un jeu de rôle scolaire.
-        </div>
-
-        <p class="footer">
-          DOCUMENT FICTIF — JEU DE RÔLE SCOLAIRE
+        <p>
+          La demande sera examinée manuellement par l’administration.
         </p>
+
+        <form id="opening-request-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="account-type">Type de compte</label>
+
+              <select id="account-type" required>
+                <option value="student">Élève</option>
+                <option value="staff">Personnel</option>
+                <option value="management">Direction</option>
+                <option value="association">Association</option>
+                <option value="club">Club</option>
+                <option value="administration">Administration</option>
+                <option value="external_partner">
+                  Partenaire extérieur
+                </option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="school-function">Fonction scolaire</label>
+
+              <input
+                id="school-function"
+                type="text"
+                maxlength="160"
+                placeholder="Ex. Élève, professeur, AED…"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="rp-first-name">Prénom RP</label>
+
+              <input
+                id="rp-first-name"
+                type="text"
+                maxlength="80"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="rp-last-name">Nom RP</label>
+
+              <input
+                id="rp-last-name"
+                type="text"
+                maxlength="80"
+              >
+            </div>
+
+            <div class="form-group full-width">
+              <label for="motivation">Motivation</label>
+
+              <textarea
+                id="motivation"
+                minlength="10"
+                maxlength="1000"
+                required
+                placeholder="Expliquez votre demande."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="submit-request-button" type="submit">
+              Envoyer la demande
+            </button>
+          </div>
+        </form>
+
+        <div id="request-result" class="request-result" hidden></div>
       </section>
-    </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <section id="dashboard" class="dashboard">
+        <a
+          class="history-link"
+          href="./historique.html"
+        >
+          Voir l’historique des opérations
+        </a>
 
-    <script>
-      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+        <div class="balance-card">
+          <p class="balance-label">Solde disponible</p>
+          <p id="balance-value" class="balance-value">0,00 € RP</p>
+          <p class="balance-currency">
+            Solde fictif — aucun argent réel
+          </p>
+        </div>
 
-      const loginView = document.getElementById('login-view');
-      const appView = document.getElementById('app-view');
+        <div class="account-grid">
+          <div class="info-card">
+            <p class="info-label">Numéro de compte RP</p>
+            <p id="account-number" class="info-value">—</p>
+          </div>
 
-      const loginButton = document.getElementById('login-button');
-      const logoutButton = document.getElementById('logout-button');
+          <div class="info-card">
+            <p class="info-label">IBAN RP</p>
+            <p id="account-iban" class="info-value">—</p>
+          </div>
 
-      const loginStatus = document.getElementById('login-status');
-      const appStatus = document.getElementById('app-status');
+          <div class="info-card">
+            <p class="info-label">Type de compte</p>
+            <p id="account-type-label" class="info-value">—</p>
+          </div>
 
-      const welcomeText = document.getElementById('welcome-text');
+          <div class="info-card">
+            <p class="info-label">Ouverture du compte</p>
+            <p id="account-opened-date" class="info-value">—</p>
+          </div>
+        </div>
 
-      const profileName = document.getElementById('profile-name');
-      const profileId = document.getElementById('profile-id');
-      const profileStatus = document.getElementById('profile-status');
-      const profileDate = document.getElementById('profile-date');
+        <div id="bonus-card" class="bonus-card" hidden>
+          <strong>Prime de bienvenue</strong>
+          <br>
+          <span id="bonus-text"></span>
+        </div>
+      </section>
 
-      const pendingPanel = document.getElementById('pending-panel');
-      const requestPanel = document.getElementById('request-panel');
-      const dashboard = document.getElementById('dashboard');
+      <div class="fiction-notice">
+        Aucun argent réel n’est utilisé. Cette plateforme est une
+        simulation bancaire fictive destinée à un jeu de rôle scolaire.
+      </div>
 
-      const openingRequestForm = document.getElementById(
-        'opening-request-form'
+      <p class="footer">
+        DOCUMENT FICTIF — JEU DE RÔLE SCOLAIRE
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+
+    const loginView = document.getElementById('login-view');
+    const appView = document.getElementById('app-view');
+
+    const loginButton = document.getElementById('login-button');
+    const logoutButton = document.getElementById('logout-button');
+
+    const loginStatus = document.getElementById('login-status');
+    const appStatus = document.getElementById('app-status');
+
+    const welcomeText = document.getElementById('welcome-text');
+
+    const profileName = document.getElementById('profile-name');
+    const profileId = document.getElementById('profile-id');
+    const profileStatus = document.getElementById('profile-status');
+    const profileDate = document.getElementById('profile-date');
+
+    const pendingPanel = document.getElementById('pending-panel');
+    const requestPanel = document.getElementById('request-panel');
+    const dashboard = document.getElementById('dashboard');
+
+    const openingRequestForm = document.getElementById(
+      'opening-request-form'
+    );
+
+    const submitRequestButton = document.getElementById(
+      'submit-request-button'
+    );
+
+    const requestResult = document.getElementById(
+      'request-result'
+    );
+
+    const balanceValue = document.getElementById('balance-value');
+    const accountNumber = document.getElementById('account-number');
+    const accountIban = document.getElementById('account-iban');
+    const accountTypeLabel = document.getElementById(
+      'account-type-label'
+    );
+    const accountOpenedDate = document.getElementById(
+      'account-opened-date'
+    );
+
+    const bonusCard = document.getElementById('bonus-card');
+    const bonusText = document.getElementById('bonus-text');
+
+    let supabaseClient = null;
+    let currentUser = null;
+
+    const accountTypeLabels = {
+      student: 'Élève',
+      staff: 'Personnel',
+      management: 'Direction',
+      association: 'Association',
+      club: 'Club',
+      administration: 'Administration',
+      external_partner: 'Partenaire extérieur'
+    };
+
+    const accountStatusLabels = {
+      pending: 'En attente d’activation',
+      active: 'Actif',
+      suspended: 'Suspendu',
+      disabled: 'Désactivé'
+    };
+
+    function setLoginStatus(message, type = '') {
+      loginStatus.textContent = message;
+      loginStatus.className = `status ${type}`;
+    }
+
+    function setAppStatus(message, type = '') {
+      appStatus.textContent = message;
+      appStatus.className = `status ${type}`;
+    }
+
+    function formatEuros(cents) {
+      return (
+        new Intl.NumberFormat('fr-FR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(Number(cents || 0) / 100) + ' € RP'
       );
+    }
 
-      const submitRequestButton = document.getElementById(
-        'submit-request-button'
-      );
-
-      const requestResult = document.getElementById(
-        'request-result'
-      );
-
-      const balanceValue = document.getElementById('balance-value');
-      const accountNumber = document.getElementById('account-number');
-      const accountIban = document.getElementById('account-iban');
-      const accountTypeLabel = document.getElementById(
-        'account-type-label'
-      );
-      const accountOpenedDate = document.getElementById(
-        'account-opened-date'
-      );
-
-      const bonusCard = document.getElementById('bonus-card');
-      const bonusText = document.getElementById('bonus-text');
-
-      let supabaseClient = null;
-      let currentUser = null;
-
-      const accountTypeLabels = {
-        student: 'Élève',
-        staff: 'Personnel',
-        management: 'Direction',
-        association: 'Association',
-        club: 'Club',
-        administration: 'Administration',
-        external_partner: 'Partenaire extérieur'
-      };
-
-      const accountStatusLabels = {
-        pending: 'En attente d’activation',
-        active: 'Actif',
-        suspended: 'Suspendu',
-        disabled: 'Désactivé'
-      };
-
-      function setLoginStatus(message, type = '') {
-        loginStatus.textContent = message;
-        loginStatus.className = `status ${type}`;
+    function formatDate(value) {
+      if (!value) {
+        return 'Non renseignée';
       }
 
-      function setAppStatus(message, type = '') {
-        appStatus.textContent = message;
-        appStatus.className = `status ${type}`;
-      }
+      return new Date(value).toLocaleDateString('fr-FR');
+    }
 
-      function formatEuros(cents) {
-        return (
-          new Intl.NumberFormat('fr-FR', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }).format(Number(cents || 0) / 100) + ' € RP'
+    function getDiscordName(user) {
+      const metadata = user.user_metadata || {};
+
+      return (
+        metadata.global_name ||
+        metadata.full_name ||
+        metadata.name ||
+        metadata.user_name ||
+        'Utilisateur Discord'
+      );
+    }
+
+    function showLoginView() {
+      loginView.hidden = false;
+      appView.hidden = true;
+      loginButton.disabled = false;
+    }
+
+    function showAppView() {
+      loginView.hidden = true;
+      appView.hidden = false;
+    }
+
+    async function loadProfile(userId) {
+      const result = await supabaseClient
+        .from('user_profiles')
+        .select(
+          'id, discord_username, account_status, created_at'
+        )
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (result.error) {
+        throw new Error(
+          `Impossible de lire le profil : ${result.error.message}`
         );
       }
 
-      function formatDate(value) {
-        if (!value) {
-          return 'Non renseignée';
-        }
-
-        return new Date(value).toLocaleDateString('fr-FR');
-      }
-
-      function getDiscordName(user) {
-        const metadata = user.user_metadata || {};
-
-        return (
-          metadata.global_name ||
-          metadata.full_name ||
-          metadata.name ||
-          metadata.user_name ||
-          'Utilisateur Discord'
+      if (!result.data) {
+        throw new Error(
+          'Aucun profil bancaire associé à cet utilisateur.'
         );
       }
 
-      function showLoginView() {
-        loginView.hidden = false;
-        appView.hidden = true;
-        loginButton.disabled = false;
+      return result.data;
+    }
+
+    async function loadActiveAccount(userId) {
+      const result = await supabaseClient
+        .from('accounts')
+        .select(
+          'id, account_number, iban_rp, balance_cents, status, opened_at, account_type_id'
+        )
+        .eq('owner_user_id', userId)
+        .eq('status', 'active')
+        .order('created_at', {
+          ascending: false
+        })
+        .limit(1)
+        .maybeSingle();
+
+      if (result.error) {
+        throw new Error(
+          `Impossible de lire le compte : ${result.error.message}`
+        );
       }
 
-      function showAppView() {
-        loginView.hidden = true;
-        appView.hidden = false;
+      return result.data;
+    }
+
+    async function loadAccountType(accountTypeId) {
+      const result = await supabaseClient
+        .from('account_types')
+        .select('code, name')
+        .eq('id', accountTypeId)
+        .maybeSingle();
+
+      if (result.error) {
+        throw new Error(
+          `Impossible de lire le type de compte : ${result.error.message}`
+        );
       }
 
-      async function loadProfile(userId) {
-        const result = await supabaseClient
-          .from('user_profiles')
-          .select(
-            'id, discord_username, account_status, created_at'
-          )
-          .eq('id', userId)
-          .maybeSingle();
+      return result.data;
+    }
 
-        if (result.error) {
-          throw new Error(
-            `Impossible de lire le profil : ${result.error.message}`
-          );
-        }
+    async function loadWelcomeBonus(userId) {
+      const result = await supabaseClient
+        .from('welcome_bonus_grants')
+        .select('amount_cents, status, reason, created_at')
+        .eq('beneficiary_user_id', userId)
+        .eq('status', 'paid')
+        .order('created_at', {
+          ascending: false
+        })
+        .limit(1)
+        .maybeSingle();
 
-        if (!result.data) {
-          throw new Error(
-            'Aucun profil bancaire associé à cet utilisateur.'
-          );
-        }
-
-        return result.data;
+      if (result.error) {
+        throw new Error(
+          `Impossible de lire la prime : ${result.error.message}`
+        );
       }
 
-      async function loadActiveAccount(userId) {
-        const result = await supabaseClient
-          .from('accounts')
-          .select(
-            'id, account_number, iban_rp, balance_cents, status, opened_at, account_type_id'
-          )
-          .eq('owner_user_id', userId)
-          .eq('status', 'active')
-          .order('created_at', {
-            ascending: false
-          })
-          .limit(1)
-          .maybeSingle();
+      return result.data;
+    }
 
-        if (result.error) {
-          throw new Error(
-            `Impossible de lire le compte : ${result.error.message}`
-          );
-        }
+    async function loadOpeningRequest(userId) {
+      const result = await supabaseClient
+        .from('account_opening_requests')
+        .select(
+          'id, status, requested_account_type, created_at'
+        )
+        .eq('requester_user_id', userId)
+        .order('created_at', {
+          ascending: false
+        })
+        .limit(1)
+        .maybeSingle();
 
-        return result.data;
+      if (result.error) {
+        throw new Error(
+          `Impossible de lire la demande : ${result.error.message}`
+        );
       }
 
-      async function loadAccountType(accountTypeId) {
-        const result = await supabaseClient
-          .from('account_types')
-          .select('code, name')
-          .eq('id', accountTypeId)
-          .maybeSingle();
+      return result.data;
+    }
 
-        if (result.error) {
-          throw new Error(
-            `Impossible de lire le type de compte : ${result.error.message}`
-          );
-        }
+    function displayProfile(profile, user) {
+      const name =
+        profile.discord_username ||
+        getDiscordName(user);
 
-        return result.data;
-      }
+      welcomeText.textContent = `Bonjour, ${name}.`;
 
-      async function loadWelcomeBonus(userId) {
-        const result = await supabaseClient
-          .from('welcome_bonus_grants')
-          .select('amount_cents, status, reason, created_at')
-          .eq('beneficiary_user_id', userId)
-          .eq('status', 'paid')
-          .order('created_at', {
-            ascending: false
-          })
-          .limit(1)
-          .maybeSingle();
+      profileName.textContent =
+        `Connecté avec Discord : ${name}`;
 
-        if (result.error) {
-          throw new Error(
-            `Impossible de lire la prime : ${result.error.message}`
-          );
-        }
+      profileId.textContent =
+        `Identifiant Supabase : ${profile.id}`;
 
-        return result.data;
-      }
+      profileStatus.textContent =
+        `Statut bancaire : ${
+          accountStatusLabels[profile.account_status] ||
+          profile.account_status
+        }`;
 
-      async function loadOpeningRequest(userId) {
-        const result = await supabaseClient
-          .from('account_opening_requests')
-          .select(
-            'id, status, requested_account_type, created_at'
-          )
-          .eq('requester_user_id', userId)
-          .order('created_at', {
-            ascending: false
-          })
-          .limit(1)
-          .maybeSingle();
+      profileDate.textContent =
+        `Profil créé le : ${formatDate(profile.created_at)}`;
+    }
 
-        if (result.error) {
-          throw new Error(
-            `Impossible de lire la demande : ${result.error.message}`
-          );
-        }
+    function clearDashboard() {
+      dashboard.classList.remove('visible');
+      pendingPanel.classList.remove('visible');
+      requestPanel.classList.remove('visible');
 
-        return result.data;
-      }
+      requestResult.hidden = true;
+      requestResult.textContent = '';
 
-      function displayProfile(profile, user) {
-        const name =
-          profile.discord_username ||
-          getDiscordName(user);
+      balanceValue.textContent = '0,00 € RP';
+      accountNumber.textContent = '—';
+      accountIban.textContent = '—';
+      accountTypeLabel.textContent = '—';
+      accountOpenedDate.textContent = '—';
 
-        welcomeText.textContent = `Bonjour, ${name}.`;
+      bonusCard.hidden = true;
+      bonusText.textContent = '';
+    }
 
-        profileName.textContent =
-          `Connecté avec Discord : ${name}`;
+    async function displayAuthenticatedUser(user) {
+      currentUser = user;
+      showAppView();
+      clearDashboard();
 
-        profileId.textContent =
-          `Identifiant Supabase : ${profile.id}`;
+      try {
+        const profile = await loadProfile(user.id);
+        displayProfile(profile, user);
 
-        profileStatus.textContent =
-          `Statut bancaire : ${
-            accountStatusLabels[profile.account_status] ||
-            profile.account_status
-          }`;
+        if (profile.account_status === 'pending') {
+          pendingPanel.classList.add('visible');
+          requestPanel.classList.add('visible');
 
-        profileDate.textContent =
-          `Profil créé le : ${formatDate(profile.created_at)}`;
-      }
+          const existingRequest =
+            await loadOpeningRequest(user.id);
 
-      function clearDashboard() {
-        dashboard.classList.remove('visible');
-        pendingPanel.classList.remove('visible');
-        requestPanel.classList.remove('visible');
-        requestResult.hidden = true;
-        requestResult.textContent = '';
+          if (existingRequest) {
+            requestResult.hidden = false;
+            requestResult.textContent =
+              `Demande existante : ${
+                existingRequest.status
+              }, envoyée le ${
+                formatDate(existingRequest.created_at)
+              }.`;
 
-        balanceValue.textContent = '0,00 € RP';
-        accountNumber.textContent = '—';
-        accountIban.textContent = '—';
-        accountTypeLabel.textContent = '—';
-        accountOpenedDate.textContent = '—';
-
-        bonusCard.hidden = true;
-        bonusText.textContent = '';
-      }
-
-      async function displayAuthenticatedUser(user) {
-        currentUser = user;
-        showAppView();
-        clearDashboard();
-
-        try {
-          const profile = await loadProfile(user.id);
-          displayProfile(profile, user);
-
-          if (profile.account_status === 'pending') {
-            pendingPanel.classList.add('visible');
-            requestPanel.classList.add('visible');
-
-            const existingRequest =
-              await loadOpeningRequest(user.id);
-
-            if (existingRequest) {
-              requestResult.hidden = false;
-              requestResult.textContent =
-                `Demande existante : ${
-                  existingRequest.status
-                }, envoyée le ${
-                  formatDate(existingRequest.created_at)
-                }.`;
-
-              if (existingRequest.status === 'pending') {
-                openingRequestForm.hidden = true;
-              }
+            if (existingRequest.status === 'pending') {
+              openingRequestForm.hidden = true;
             }
-
-            setAppStatus(
-              'Votre compte est en attente d’activation.'
-            );
-
-            return;
-          }
-
-          if (profile.account_status !== 'active') {
-            setAppStatus(
-              'Votre compte bancaire n’est pas accessible actuellement.',
-              'error'
-            );
-            return;
-          }
-
-          const account =
-            await loadActiveAccount(user.id);
-
-          if (!account) {
-            setAppStatus(
-              'Votre profil est actif, mais aucun compte bancaire actif n’a été trouvé.',
-              'error'
-            );
-            return;
-          }
-
-          const accountType =
-            await loadAccountType(account.account_type_id);
-
-          const bonus =
-            await loadWelcomeBonus(user.id);
-
-          dashboard.classList.add('visible');
-
-          balanceValue.textContent =
-            formatEuros(account.balance_cents);
-
-          accountNumber.textContent =
-            account.account_number;
-
-          accountIban.textContent =
-            account.iban_rp;
-
-          accountTypeLabel.textContent =
-            accountType?.name ||
-            accountType?.code ||
-            'Compte RP';
-
-          accountOpenedDate.textContent =
-            formatDate(account.opened_at);
-
-          if (bonus) {
-            bonusCard.hidden = false;
-            bonusText.textContent =
-              `${formatEuros(bonus.amount_cents)} — ${
-                bonus.reason
-              } — versée le ${formatDate(bonus.created_at)}.`;
           }
 
           setAppStatus(
-            'Tableau de bord bancaire chargé avec succès.',
-            'success'
+            'Votre compte est en attente d’activation.'
           );
-        } catch (error) {
+
+          return;
+        }
+
+        if (profile.account_status !== 'active') {
           setAppStatus(
-            error instanceof Error
-              ? error.message
-              : 'Erreur pendant le chargement du tableau de bord.',
+            'Votre compte bancaire n’est pas accessible actuellement.',
             'error'
           );
+          return;
         }
+
+        const account =
+          await loadActiveAccount(user.id);
+
+        if (!account) {
+          setAppStatus(
+            'Votre profil est actif, mais aucun compte bancaire actif n’a été trouvé.',
+            'error'
+          );
+          return;
+        }
+
+        const accountType =
+          await loadAccountType(account.account_type_id);
+
+        const bonus =
+          await loadWelcomeBonus(user.id);
+
+        dashboard.classList.add('visible');
+
+        balanceValue.textContent =
+          formatEuros(account.balance_cents);
+
+        accountNumber.textContent =
+          account.account_number;
+
+        accountIban.textContent =
+          account.iban_rp;
+
+        accountTypeLabel.textContent =
+          accountType?.name ||
+          accountType?.code ||
+          'Compte RP';
+
+        accountOpenedDate.textContent =
+          formatDate(account.opened_at);
+
+        if (bonus) {
+          bonusCard.hidden = false;
+          bonusText.textContent =
+            `${formatEuros(bonus.amount_cents)} — ${
+              bonus.reason
+            } — versée le ${formatDate(bonus.created_at)}.`;
+        }
+
+        setAppStatus(
+          'Tableau de bord bancaire chargé avec succès.',
+          'success'
+        );
+      } catch (error) {
+        setAppStatus(
+          error instanceof Error
+            ? error.message
+            : 'Erreur pendant le chargement du tableau de bord.',
+          'error'
+        );
       }
+    }
 
-      async function displaySession() {
-        const result =
-          await supabaseClient.auth.getSession();
+    async function displaySession() {
+      const result =
+        await supabaseClient.auth.getSession();
 
-        if (result.error) {
-          showLoginView();
-          setLoginStatus(
-            `Erreur de session : ${result.error.message}`,
-            'error'
-          );
-          return;
-        }
-
-        if (result.data.session?.user) {
-          await displayAuthenticatedUser(
-            result.data.session.user
-          );
-          return;
-        }
-
+      if (result.error) {
         showLoginView();
+
         setLoginStatus(
-          'Aucune session. Cliquez sur le bouton Discord.'
-        );
-      }
-
-      async function submitOpeningRequest(event) {
-        event.preventDefault();
-
-        if (!currentUser) {
-          return;
-        }
-
-        submitRequestButton.disabled = true;
-        submitRequestButton.textContent = 'Envoi en cours…';
-
-        const payload = {
-          requester_user_id: currentUser.id,
-          requested_account_type:
-            document.getElementById('account-type').value,
-          school_function:
-            document.getElementById('school-function').value.trim() ||
-            null,
-          rp_first_name:
-            document.getElementById('rp-first-name').value.trim() ||
-            null,
-          rp_last_name:
-            document.getElementById('rp-last-name').value.trim() ||
-            null,
-          motivation:
-            document.getElementById('motivation').value.trim(),
-          status: 'pending'
-        };
-
-        try {
-          const result = await supabaseClient
-            .from('account_opening_requests')
-            .insert(payload)
-            .select('id, status, created_at')
-            .single();
-
-          if (result.error) {
-            if (result.error.code === '23505') {
-              throw new Error(
-                'Une demande est déjà en cours d’examen.'
-              );
-            }
-
-            throw new Error(
-              `Impossible d’envoyer la demande : ${result.error.message}`
-            );
-          }
-
-          requestResult.hidden = false;
-          requestResult.textContent =
-            `Demande enregistrée le ${
-              formatDate(result.data.created_at)
-            }.`;
-
-          openingRequestForm.hidden = true;
-
-          setAppStatus(
-            'Votre demande d’ouverture a été enregistrée.',
-            'success'
-          );
-        } catch (error) {
-          setAppStatus(
-            error instanceof Error
-              ? error.message
-              : 'Erreur pendant l’envoi de la demande.',
-            'error'
-          );
-        } finally {
-          submitRequestButton.disabled = false;
-          submitRequestButton.textContent =
-            'Envoyer la demande';
-        }
-      }
-
-      if (
-        !window.supabase ||
-        SUPABASE_URL.includes('REMETS_') ||
-        SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
-      ) {
-        setLoginStatus(
-          'Configuration Supabase absente ou incomplète.',
+          `Erreur de session : ${result.error.message}`,
           'error'
         );
 
-        loginButton.disabled = true;
-      } else {
-        supabaseClient = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_PUBLISHABLE_KEY,
-          {
-            auth: {
-              flowType: 'implicit',
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: true
-            }
-          }
-        );
-
-        loginButton.addEventListener('click', async () => {
-          loginButton.disabled = true;
-          setLoginStatus('Redirection vers Discord…');
-
-          const result =
-            await supabaseClient.auth.signInWithOAuth({
-              provider: 'discord',
-              options: {
-                redirectTo:
-                  window.location.href.split('#')[0],
-                scopes: 'identify email'
-              }
-            });
-
-          if (result.error) {
-            loginButton.disabled = false;
-            setLoginStatus(
-              `Erreur OAuth : ${result.error.message}`,
-              'error'
-            );
-          }
-        });
-
-        logoutButton.addEventListener('click', async () => {
-          logoutButton.disabled = true;
-
-          const result =
-            await supabaseClient.auth.signOut();
-
-          logoutButton.disabled = false;
-
-          if (result.error) {
-            setAppStatus(
-              `Erreur de déconnexion : ${result.error.message}`,
-              'error'
-            );
-            return;
-          }
-
-          currentUser = null;
-          showLoginView();
-          setLoginStatus(
-            'Déconnexion réussie.',
-            'success'
-          );
-        });
-
-        openingRequestForm.addEventListener(
-          'submit',
-          submitOpeningRequest
-        );
-
-        supabaseClient.auth.onAuthStateChange(
-          (_event, session) => {
-            if (session?.user) {
-              void displayAuthenticatedUser(session.user);
-            } else {
-              currentUser = null;
-              showLoginView();
-              setLoginStatus(
-                'Aucune session. Cliquez sur le bouton Discord.'
-              );
-            }
-          }
-        );
-
-        void displaySession();
+        return;
       }
-    </script>
-  </body>
+
+      if (result.data.session?.user) {
+        await displayAuthenticatedUser(
+          result.data.session.user
+        );
+
+        return;
+      }
+
+      showLoginView();
+
+      setLoginStatus(
+        'Aucune session. Cliquez sur le bouton Discord.'
+      );
+    }
+
+    async function submitOpeningRequest(event) {
+      event.preventDefault();
+
+      if (!currentUser) {
+        return;
+      }
+
+      submitRequestButton.disabled = true;
+      submitRequestButton.textContent = 'Envoi en cours…';
+
+      const payload = {
+        requester_user_id: currentUser.id,
+        requested_account_type:
+          document.getElementById('account-type').value,
+        school_function:
+          document.getElementById('school-function').value.trim() ||
+          null,
+        rp_first_name:
+          document.getElementById('rp-first-name').value.trim() ||
+          null,
+        rp_last_name:
+          document.getElementById('rp-last-name').value.trim() ||
+          null,
+        motivation:
+          document.getElementById('motivation').value.trim(),
+        status: 'pending'
+      };
+
+      try {
+        const result = await supabaseClient
+          .from('account_opening_requests')
+          .insert(payload)
+          .select('id, status, created_at')
+          .single();
+
+        if (result.error) {
+          if (result.error.code === '23505') {
+            throw new Error(
+              'Une demande est déjà en cours d’examen.'
+            );
+          }
+
+          throw new Error(
+            `Impossible d’envoyer la demande : ${result.error.message}`
+          );
+        }
+
+        requestResult.hidden = false;
+        requestResult.textContent =
+          `Demande enregistrée le ${
+            formatDate(result.data.created_at)
+          }.`;
+
+        openingRequestForm.hidden = true;
+
+        setAppStatus(
+          'Votre demande d’ouverture a été enregistrée.',
+          'success'
+        );
+      } catch (error) {
+        setAppStatus(
+          error instanceof Error
+            ? error.message
+            : 'Erreur pendant l’envoi de la demande.',
+          'error'
+        );
+      } finally {
+        submitRequestButton.disabled = false;
+        submitRequestButton.textContent =
+          'Envoyer la demande';
+      }
+    }
+
+    if (
+      !window.supabase ||
+      SUPABASE_URL.includes('REMETS_') ||
+      SUPABASE_PUBLISHABLE_KEY.includes('REMETS_')
+    ) {
+      setLoginStatus(
+        'Configuration Supabase absente ou incomplète.',
+        'error'
+      );
+
+      loginButton.disabled = true;
+    } else {
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        {
+          auth: {
+            flowType: 'implicit',
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        }
+      );
+
+      loginButton.addEventListener('click', async () => {
+        loginButton.disabled = true;
+        setLoginStatus('Redirection vers Discord…');
+
+        const result =
+          await supabaseClient.auth.signInWithOAuth({
+            provider: 'discord',
+            options: {
+              redirectTo:
+                window.location.href.split('#')[0],
+              scopes: 'identify email'
+            }
+          });
+
+        if (result.error) {
+          loginButton.disabled = false;
+
+          setLoginStatus(
+            `Erreur OAuth : ${result.error.message}`,
+            'error'
+          );
+        }
+      });
+
+      logoutButton.addEventListener('click', async () => {
+        logoutButton.disabled = true;
+
+        const result =
+          await supabaseClient.auth.signOut();
+
+        logoutButton.disabled = false;
+
+        if (result.error) {
+          setAppStatus(
+            `Erreur de déconnexion : ${result.error.message}`,
+            'error'
+          );
+          return;
+        }
+
+        currentUser = null;
+        showLoginView();
+
+        setLoginStatus(
+          'Déconnexion réussie.',
+          'success'
+        );
+      });
+
+      openingRequestForm.addEventListener(
+        'submit',
+        submitOpeningRequest
+      );
+
+      supabaseClient.auth.onAuthStateChange(
+        (_event, session) => {
+          if (session?.user) {
+            void displayAuthenticatedUser(session.user);
+          } else {
+            currentUser = null;
+            showLoginView();
+
+            setLoginStatus(
+              'Aucune session. Cliquez sur le bouton Discord.'
+            );
+          }
+        }
+      );
+
+      void displaySession();
+    }
+  </script>
+</body>
 </html>
