@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virements RP — Banque RP Saint Georges Coccinet</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at top, #172554, transparent 55%),
+        #0f172a;
+    }
+
+    main {
+      width: min(100% - 2rem, 56rem);
+      margin: auto;
+      padding: 2rem 0 3rem;
+    }
+
+    a {
+      color: #93c5fd;
+    }
+
+    header {
+      margin: 1.5rem 0;
+    }
+
+    h1 {
+      margin: .4rem 0;
+      font-size: clamp(1.7rem, 5vw, 2.7rem);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+    }
+
+    .label {
+      color: #bfdbfe;
+      margin: 0;
+    }
+
+    .muted {
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: #111c31;
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      box-shadow: 0 16px 40px rgb(0 0 0 / 16%);
+    }
+
+    .status {
+      background: #111c31;
+      border: 1px solid #334155;
+      border-radius: .9rem;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+
+    .status.success {
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .status.error {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .status.warning {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .account-summary {
+      display: grid;
+      gap: .75rem;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      margin-top: 1rem;
+    }
+
+    .summary-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: .75rem;
+      padding: .85rem;
+    }
+
+    .summary-label {
+      display: block;
+      color: #94a3b8;
+      font-size: .85rem;
+      margin-bottom: .3rem;
+    }
+
+    .summary-value {
+      display: block;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      display: grid;
+      gap: .45rem;
+      color: #dbeafe;
+      font-weight: 650;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: .65rem;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: .8rem .85rem;
+      font: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #60a5fa;
+    }
+
+    textarea {
+      min-height: 7rem;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: .65rem;
+      padding: .85rem 1rem;
+      background: #2563eb;
+      color: white;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    .button-secondary {
+      display: inline-block;
+      margin-top: 1rem;
+      border: 1px solid #475569;
+      border-radius: .65rem;
+      padding: .75rem 1rem;
+      text-decoration: none;
+      color: #dbeafe;
+    }
+
+    .button-secondary:hover {
+      background: #1e293b;
+    }
+
+    .amount-preview {
+      color: #bbf7d0;
+      font-weight: 700;
+      min-height: 1.4rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #cbd5e1;
+      font-size: .85rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <a href="./">← Retour au tableau de bord</a>
+
+    <header>
+      <p class="label">Banque RP Saint Georges Coccinet</p>
+      <h1>Virements RP</h1>
+      <p class="muted">
+        Effectuez un virement fictif vers un autre compte bancaire RP.
+      </p>
+    </header>
+
+    <p id="status" class="status" role="status">
+      Vérification de votre session…
+    </p>
+
+    <section id="accountSection" class="card hidden">
+      <h2>Compte émetteur</h2>
+
+      <div id="accountSummary" class="account-summary"></div>
+    </section>
+
+    <section id="transferSection" class="card hidden">
+      <h2>Nouveau virement</h2>
+
+      <form id="transferForm">
+        <label for="destinationIban">
+          IBAN RP du bénéficiaire
+          <input
+            id="destinationIban"
+            name="destinationIban"
+            type="text"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="RP57 ESSG..."
+            required
+          >
+        </label>
+
+        <label for="amountEuros">
+          Montant en euros RP
+          <input
+            id="amountEuros"
+            name="amountEuros"
+            type="number"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="25,00"
+            required
+          >
+        </label>
+
+        <p id="amountPreview" class="amount-preview" aria-live="polite"></p>
+
+        <label for="reason">
+          Motif du virement
+          <textarea
+            id="reason"
+            name="reason"
+            maxlength="250"
+            placeholder="Exemple : remboursement d'une activité scolaire"
+            required
+          ></textarea>
+        </label>
+
+        <button id="submitButton" type="submit">
+          Vérifier le virement
+        </button>
+      </form>
+    </section>
+
+    <section id="resultSection" class="card hidden">
+      <h2>Résultat du virement</h2>
+      <div id="resultContent"></div>
+    </section>
+
+    <footer>
+      Simulation bancaire fictive — aucun argent réel.
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SUPABASE_URL =
+        'https://aemmkfsyfwotfcnmurxw.supabase.co';
+
+      const SUPABASE_PUBLISHABLE_KEY =
+        'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+
+      const statusElement = document.getElementById('status');
+      const accountSection = document.getElementById('accountSection');
+      const accountSummary = document.getElementById('accountSummary');
+      const transferSection = document.getElementById('transferSection');
+      const transferForm = document.getElementById('transferForm');
+      const amountInput = document.getElementById('amountEuros');
+      const amountPreview = document.getElementById('amountPreview');
+      const submitButton = document.getElementById('submitButton');
+      const resultSection = document.getElementById('resultSection');
+      const resultContent = document.getElementById('resultContent');
+
+      const euros = new Intl.NumberFormat('fr-FR', {
+        style: 'currency',
+        currency: 'EUR'
+      });
+
+      let supabaseClient = null;
+      let currentUser = null;
+      let currentAccount = null;
+
+      function showStatus(message, type = '') {
+        statusElement.textContent = message;
+        statusElement.className = 'status';
+
+        if (type) {
+          statusElement.classList.add(type);
+        }
+      }
+
+      function formatEurosFromCents(value) {
+        return euros.format(Number(value || 0) / 100) + ' RP';
+      }
+
+      function formatDate(value) {
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return 'Date indisponible';
+        }
+
+        return new Intl.DateTimeFormat('fr-FR', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        }).format(date);
+      }
+
+      function renderAccount(account) {
+        accountSummary.replaceChildren();
+
+        const values = [
+          ['Numéro de compte', account.account_number || 'Non disponible'],
+          ['IBAN RP', account.iban_rp || 'Non disponible'],
+          ['Solde disponible', formatEurosFromCents(account.balance_cents)],
+
+
+$$
+'Statut', account.status === 'active' ? 'Actif' : account.status
+$$
+
+
+        ];
+
+        for (const [label, value] of values) {
+          const item = document.createElement('div');
+          item.className = 'summary-item';
+
+          const labelElement = document.createElement('span');
+          labelElement.className = 'summary-label';
+          labelElement.textContent = label;
+
+          const valueElement = document.createElement('span');
+          valueElement.className = 'summary-value';
+          valueElement.textContent = value;
+
+          item.append(labelElement, valueElement);
+          accountSummary.append(item);
+        }
+
+        accountSection.classList.remove('hidden');
+      }
+
+      function showResult(message, type = 'success') {
+        resultSection.classList.remove('hidden');
+        resultContent.className = `status ${type}`;
+        resultContent.textContent = message;
+      }
+
+      function convertEurosToCents(value) {
+        const normalized = String(value)
+          .trim()
+          .replace(/\s/g, '')
+          .replace(',', '.');
+
+        const number = Number(normalized);
+
+        if (!Number.isFinite(number) || number <= 0) {
+          return null;
+        }
+
+        const cents = Math.round(number * 100);
+
+        if (cents <= 0) {
+          return null;
+        }
+
+        return cents;
+      }
+
+      function updateAmountPreview() {
+        const cents = convertEurosToCents(amountInput.value);
+
+        if (!cents) {
+          amountPreview.textContent = '';
+          return;
+        }
+
+        amountPreview.textContent =
+          `Montant débité : ${formatEurosFromCents(cents)}`;
+      }
+
+      function translateTransferError(error) {
+        const message = String(error?.message || error || '');
+
+        const translations = {
+          AUTHENTICATION_REQUIRED:
+            'Votre session a expiré. Reconnectez-vous.',
+          SOURCE_ACCOUNT_REQUIRED:
+            'Le compte émetteur est obligatoire.',
+          DESTINATION_IBAN_REQUIRED:
+            'L’IBAN RP du bénéficiaire est obligatoire.',
+          INVALID_AMOUNT:
+            'Le montant doit être supérieur à 0.',
+          INVALID_REASON:
+            'Le motif doit contenir entre 1 et 250 caractères.',
+          INVALID_IDEMPOTENCY_KEY:
+            'La demande de virement est invalide.',
+          SOURCE_ACCOUNT_NOT_FOUND_OR_FORBIDDEN:
+            'Votre compte émetteur est introuvable ou inaccessible.',
+          SOURCE_ACCOUNT_NOT_ACTIVE:
+            'Votre compte émetteur n’est pas actif.',
+          DESTINATION_ACCOUNT_NOT_FOUND:
+            'Aucun compte actif ne correspond à cet IBAN RP.',
+          SOURCE_AND_DESTINATION_MUST_DIFFER:
+            'Vous ne pouvez pas effectuer un virement vers votre propre compte.',
+          INSUFFICIENT_FUNDS:
+            'Le solde disponible est insuffisant.',
+          DESTINATION_ACCOUNT_NOT_ACTIVE:
+            'Le compte du bénéficiaire n’est pas actif.'
+        };
+
+        for (const [code, translation] of Object.entries(translations)) {
+          if (message.includes(code)) {
+            return translation;
+          }
+        }
+
+        if (message.includes('function') && message.includes('does not exist')) {
+          return 'La fonction de virement n’est pas encore disponible dans Supabase.';
+        }
+
+        if (message.includes('permission denied')) {
+          return 'Permission refusée par Supabase. Vérifiez les droits et les policies.';
+        }
+
+        return 'Le virement n’a pas pu être effectué. Consultez la console Supabase.';
+      }
+
+      async function loadSessionAndAccount() {
+        try {
+          if (
+            !SUPABASE_URL.startsWith('https://') ||
+            SUPABASE_PUBLISHABLE_KEY.startsWith('REMPLACE_')
+          ) {
+            showStatus(
+              'Renseignez la clé publishable existante dans virements.html.',
+              'error'
+            );
+            return;
+          }
+
+          if (typeof window.supabase?.createClient !== 'function') {
+            showStatus(
+              'La bibliothèque Supabase n’a pas pu être chargée.',
+              'error'
+            );
+            return;
+          }
+
+          supabaseClient = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY,
+            {
+              auth: {
+                flowType: 'implicit',
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
+            }
+          );
+
+          const {
+            data: sessionData,
+            error: sessionError
+          } = await supabaseClient.auth.getSession();
+
+          if (sessionError) {
+            showStatus(
+              'Impossible de lire la session. Retournez au tableau de bord.',
+              'error'
+            );
+            return;
+          }
+
+          currentUser = sessionData.session?.user || null;
+
+          if (!currentUser) {
+            showStatus(
+              'Connectez-vous avec Discord depuis le tableau de bord.',
+              'warning'
+            );
+            return;
+          }
+
+          const {
+            data: accounts,
+            error: accountsError
+          } = await supabaseClient
+            .from('accounts')
+            .select(`
+              id,
+              account_number,
+              iban_rp,
+              balance_cents,
+              status,
+              created_at
+            `)
+            .eq('owner_user_id', currentUser.id)
+            .eq('status', 'active')
+            .order('created_at', { ascending: true });
+
+          if (accountsError) {
+            showStatus(
+              `Impossible de charger votre compte (${accountsError.code || 'ERREUR'}).`,
+              'error'
+            );
+            return;
+          }
+
+          if (!accounts || accounts.length === 0) {
+            showStatus(
+              'Aucun compte bancaire RP actif n’a été trouvé.',
+              'warning'
+            );
+            return;
+          }
+
+          currentAccount = accounts[0];
+          renderAccount(currentAccount);
+
+          transferSection.classList.remove('hidden');
+
+          showStatus(
+            'Compte actif chargé. Vous pouvez préparer un virement.',
+            'success'
+          );
+        } catch (error) {
+          console.error(error);
+          showStatus(
+            'Une erreur a empêché le chargement de la page.',
+            'error'
+          );
+        }
+      }
+
+      async function submitTransfer(event) {
+        event.preventDefault();
+
+        if (!supabaseClient || !currentUser || !currentAccount) {
+          showResult(
+            'La session ou le compte émetteur n’est pas disponible.',
+            'error'
+          );
+          return;
+        }
+
+        const destinationIban =
+          document.getElementById('destinationIban').value.trim();
+
+        const reason =
+          document.getElementById('reason').value.trim();
+
+        const amountCents =
+          convertEurosToCents(amountInput.value);
+
+        if (!destinationIban) {
+          showResult(
+            'Saisissez l’IBAN RP du bénéficiaire.',
+            'error'
+          );
+          return;
+        }
+
+        if (!amountCents) {
+          showResult(
+            'Saisissez un montant valide supérieur à 0.',
+            'error'
+          );
+          return;
+        }
+
+        if (!reason || reason.length > 250) {
+          showResult(
+            'Le motif doit contenir entre 1 et 250 caractères.',
+            'error'
+          );
+          return;
+        }
+
+        if (amountCents > Number(currentAccount.balance_cents)) {
+          showResult(
+            'Le montant dépasse votre solde disponible.',
+            'error'
+          );
+          return;
+        }
+
+        const confirmation = window.confirm(
+          `Confirmer le virement de ${formatEurosFromCents(amountCents)} vers ${destinationIban} ?`
+        );
+
+        if (!confirmation) {
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Virement en cours…';
+        showResult('Vérification et exécution du virement…', '');
+
+        try {
+          const idempotencyKey =
+            `${currentUser.id}-${crypto.randomUUID()}`;
+
+          const {
+            data,
+            error
+          } = await supabaseClient.rpc(
+            'execute_rp_transfer',
+            {
+              p_source_account_id: currentAccount.id,
+              p_destination_iban: destinationIban,
+              p_amount_cents: amountCents,
+              p_reason: reason,
+              p_idempotency_key: idempotencyKey
+            }
+          );
+
+          if (error) {
+            console.error(error);
+            showResult(translateTransferError(error), 'error');
+            return;
+          }
+
+          if (!data?.success) {
+            showResult(
+              'Le virement n’a pas été confirmé par Supabase.',
+              'error'
+            );
+            return;
+          }
+
+          showResult(
+            data.replayed
+              ? `Ce virement avait déjà été traité. Référence : ${data.reference}`
+              : `Virement effectué avec succès. Référence : ${data.reference}`,
+            'success'
+          );
+
+          transferForm.reset();
+          amountPreview.textContent = '';
+
+          const {
+            data: refreshedAccounts
+          } = await supabaseClient
+            .from('accounts')
+            .select(`
+              id,
+              account_number,
+              iban_rp,
+              balance_cents,
+              status,
+              created_at
+            `)
+            .eq('id', currentAccount.id)
+            .maybeSingle();
+
+          if (refreshedAccounts) {
+            currentAccount = refreshedAccounts;
+            renderAccount(currentAccount);
+          }
+
+          submitButton.textContent = 'Virement effectué';
+        } catch (error) {
+          console.error(error);
+          showResult(
+            translateTransferError(error),
+            'error'
+          );
+        } finally {
+          submitButton.disabled = false;
+
+          if (submitButton.textContent === 'Virement en cours…') {
+            submitButton.textContent = 'Vérifier le virement';
+          }
+        }
+      }
+
+      amountInput.addEventListener('input', updateAmountPreview);
+      transferForm.addEventListener('submit', submitTransfer);
+
+      void loadSessionAndAccount();
+    })();
+  </script>
+</body>
+</html>
