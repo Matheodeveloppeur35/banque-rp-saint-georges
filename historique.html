@@ -3,57 +3,190 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta
+    name="description"
+    content="Historique des opérations de la Banque RP Saint Georges Coccinet."
+  >
   <title>Historique des opérations — Banque RP Saint Georges Coccinet</title>
+
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #172554, #0f172a 65%); }
-    main { width: min(100% - 2rem, 52rem); margin: auto; padding: 2rem 0; }
-    a { color: #93c5fd; }
-    header { margin: 1.5rem 0; }
-    h1 { margin: .35rem 0; font-size: clamp(1.7rem, 5vw, 2.65rem); }
-    h2 { margin: 0; font-size: 1.1rem; }
-    .label { color: #bfdbfe; margin: 0; }
-    .muted { color: #cbd5e1; }
-    .status, article { background: #111c31; border: 1px solid #334155; border-radius: .9rem; padding: 1rem; }
-    .status.error { border-color: #ef4444; color: #fecaca; }
-    ul { list-style: none; padding: 0; display: grid; gap: .75rem; }
-    ul[hidden] { display: none; }
-    .operation-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
-    .amount { color: #bbf7d0; font-weight: 750; }
-    .operation-id { overflow-wrap: anywhere; color: #cbd5e1; margin-bottom: 0; font-size: .9rem; }
-    footer { margin-top: 2rem; color: #cbd5e1; font-size: .85rem; }
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at top, #172554, #0f172a 65%);
+    }
+
+    main {
+      width: min(100% - 2rem, 52rem);
+      margin: auto;
+      padding: 2rem 0;
+    }
+
+    a {
+      color: #93c5fd;
+    }
+
+    header {
+      margin: 1.5rem 0;
+    }
+
+    h1 {
+      margin: 0.35rem 0;
+      font-size: clamp(1.7rem, 5vw, 2.65rem);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .label {
+      margin: 0;
+      color: #bfdbfe;
+    }
+
+    .muted {
+      color: #cbd5e1;
+    }
+
+    .status,
+    article {
+      border: 1px solid #334155;
+      border-radius: 0.9rem;
+      padding: 1rem;
+      background: #111c31;
+    }
+
+    .status.error {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    .status.success {
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    ul {
+      display: grid;
+      gap: 0.75rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul[hidden] {
+      display: none;
+    }
+
+    .operation-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+
+    .amount {
+      color: #bbf7d0;
+      font-weight: 750;
+    }
+
+    .operation-details {
+      margin-bottom: 0;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    .operation-id {
+      margin-bottom: 0;
+      overflow-wrap: anywhere;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      color: #cbd5e1;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
+
 <body>
   <main>
-    <a href="./">← Retour au tableau de bord</a>
+    <a href="./index.html">← Retour au tableau de bord</a>
+
     <header>
       <p class="label">Banque RP Saint Georges Coccinet</p>
       <h1>Historique des opérations</h1>
-      <p class="muted">Cette première version affiche les primes de bienvenue versées.</p>
+      <p class="muted">
+        Consultez les opérations enregistrées sur votre compte RP.
+      </p>
     </header>
-    <p id="status" class="status" role="status">Chargement de l’historique…</p>
-    <ul id="operations" aria-label="Primes versées" hidden></ul>
-    <noscript>Activez JavaScript pour consulter votre historique.</noscript>
-    <footer>Simulation bancaire fictive — aucun argent réel.</footer>
+
+    <p id="status" class="status" role="status">
+      Chargement de l’historique…
+    </p>
+
+    <ul
+      id="operations"
+      aria-label="Historique des opérations"
+      hidden
+    ></ul>
+
+    <noscript>
+      Activez JavaScript pour consulter votre historique.
+    </noscript>
+
+    <footer>
+      Simulation bancaire fictive — aucun argent réel.
+    </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" type="7fc20394234fe7513d65d9cc-text/javascript"></script>
-  <script type="7fc20394234fe7513d65d9cc-text/javascript">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
     (() => {
       'use strict';
 
-      const SUPABASE_URL = 'https://aemmkfsyfwotfcnmurxw.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
-      const status = document.getElementById('status');
-      const operations = document.getElementById('operations');
-      const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-      const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+      const SUPABASE_URL =
+        'https://aemmkfsyfwotfcnmurxw.supabase.co';
 
-      function showStatus(message, failed = false) {
-        status.textContent = message;
-        status.classList.toggle('error', failed);
+      const SUPABASE_PUBLISHABLE_KEY =
+        'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
+
+      const statusElement =
+        document.getElementById('status');
+
+      const operationsElement =
+        document.getElementById('operations');
+
+      const euros = new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const dates = new Intl.DateTimeFormat('fr-FR', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+
+      function showStatus(message, type = '') {
+        statusElement.textContent = message;
+        statusElement.className = `status ${type}`;
       }
 
       function renderOperation(row) {
@@ -62,86 +195,164 @@
         const heading = document.createElement('div');
         const title = document.createElement('h2');
         const amount = document.createElement('span');
-        const date = document.createElement('p');
+        const details = document.createElement('p');
         const operationId = document.createElement('p');
 
         heading.className = 'operation-header';
-        title.textContent = row.reason || 'Prime de bienvenue';
+
+        title.textContent =
+          row.reason || 'Prime de bienvenue';
+
         amount.className = 'amount';
-        amount.textContent = `+${euros.format(Number(row.amount_cents) / 100)} RP`;
+        amount.textContent =
+          `+${euros.format(Number(row.amount_cents) / 100)} € RP`;
+
         heading.append(title, amount);
 
-        const paidAt = new Date(row.created_at);
-        date.textContent = Number.isNaN(paidAt.getTime())
+        const createdAt = new Date(row.created_at);
+
+        const formattedDate = Number.isNaN(createdAt.getTime())
           ? 'Date non disponible'
-          : `Versée le ${dates.format(paidAt)}`;
+          : dates.format(createdAt);
+
+        details.className = 'operation-details';
+        details.textContent =
+          `Type : Prime de bienvenue | Statut : ${row.status || 'paid'} | Versée le : ${formattedDate}`;
+
         operationId.className = 'operation-id';
         operationId.textContent = row.transaction_id
           ? `Identifiant de l’opération : ${row.transaction_id}`
           : 'Identifiant de l’opération non disponible.';
 
-        article.append(heading, date, operationId);
+        article.append(
+          heading,
+          details,
+          operationId
+        );
+
         item.append(article);
+
         return item;
       }
 
       async function loadHistory() {
         try {
-          if (SUPABASE_URL.startsWith('REMETS_') || !SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')) {
-            showStatus('Renseigne l’URL du projet et la clé publishable dans historique.html.', true);
-            return;
-          }
-          if (typeof window.supabase?.createClient !== 'function') {
-            showStatus('La bibliothèque Supabase n’a pas pu être chargée. Recharge la page.', true);
+          if (
+            !SUPABASE_URL.startsWith('https://') ||
+            !SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_')
+          ) {
+            showStatus(
+              'L’URL Supabase ou la clé publishable est invalide.',
+              'error'
+            );
             return;
           }
 
-          const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-            auth: {
-              flowType: 'implicit',
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: false
+          if (
+            typeof window.supabase === 'undefined' ||
+            typeof window.supabase.createClient !== 'function'
+          ) {
+            showStatus(
+              'La bibliothèque Supabase n’a pas pu être chargée. Recharge la page.',
+              'error'
+            );
+            return;
+          }
+
+          const client = window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY,
+            {
+              auth: {
+                flowType: 'implicit',
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+              }
             }
-          });
-          const { data: sessionData, error: sessionError } = await client.auth.getSession();
+          );
+
+          const {
+            data: sessionData,
+            error: sessionError
+          } = await client.auth.getSession();
+
           if (sessionError) {
-            showStatus('Impossible de lire la session. Retourne au tableau de bord pour te reconnecter.', true);
-            return;
-          }
-          const userId = sessionData.session?.user?.id;
-          if (!userId) {
-            showStatus('Connecte-toi avec Discord sur le tableau de bord, puis rouvre cette page.');
+            showStatus(
+              `Impossible de lire la session : ${sessionError.message}`,
+              'error'
+            );
             return;
           }
 
-          const { data, error } = await client
+          const userId =
+            sessionData.session?.user?.id;
+
+          if (!userId) {
+            showStatus(
+              'Connectez-vous avec Discord sur le tableau de bord, puis rouvrez cette page.',
+              'error'
+            );
+            return;
+          }
+
+          const {
+            data,
+            error
+          } = await client
             .from('welcome_bonus_grants')
-            .select('transaction_id, reason, amount_cents, created_at')
+            .select(
+              'transaction_id, reason, amount_cents, status, created_at'
+            )
             .eq('beneficiary_user_id', userId)
             .eq('status', 'paid')
-            .order('created_at', { ascending: false })
+            .order('created_at', {
+              ascending: false
+            })
             .limit(50);
 
           if (error) {
-            showStatus(`Impossible de charger l’historique${error.code ? ` (${error.code})` : ''}.`, true);
-            return;
-          }
-          if (!data?.length) {
-            showStatus('Aucune prime de bienvenue versée à afficher.');
+            showStatus(
+              `Impossible de charger l’historique : ${error.message}`,
+              'error'
+            );
             return;
           }
 
-          operations.replaceChildren(...data.map(renderOperation));
-          operations.hidden = false;
-          showStatus(`${data.length} opération${data.length > 1 ? 's' : ''} affichée${data.length > 1 ? 's' : ''}.`);
-        } catch {
-          showStatus('Une erreur a empêché le chargement de l’historique. Recharge la page.', true);
+          if (!data || data.length === 0) {
+            showStatus(
+              'Aucune opération enregistrée sur ce compte.'
+            );
+            operationsElement.hidden = true;
+            return;
+          }
+
+          operationsElement.replaceChildren(
+            ...data.map(renderOperation)
+          );
+
+          operationsElement.hidden = false;
+
+          showStatus(
+            `${data.length} opération${
+              data.length > 1 ? 's' : ''
+            } affichée${
+              data.length > 1 ? 's' : ''
+            }.`,
+            'success'
+          );
+        } catch (error) {
+          showStatus(
+            error instanceof Error
+              ? `Erreur : ${error.message}`
+              : 'Une erreur a empêché le chargement de l’historique.',
+            'error'
+          );
         }
       }
 
       void loadHistory();
     })();
   </script>
-<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="7fc20394234fe7513d65d9cc-|49" defer></script></body>
+</body>
 </html>
