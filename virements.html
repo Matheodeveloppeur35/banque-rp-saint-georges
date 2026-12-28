@@ -74,6 +74,7 @@
       padding: 1rem;
       margin: 1rem 0;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .status.success {
@@ -221,7 +222,6 @@
           IBAN RP du bénéficiaire
           <input
             id="destinationIban"
-            name="destinationIban"
             type="text"
             maxlength="80"
             autocomplete="off"
@@ -234,7 +234,6 @@
           Montant en euros RP
           <input
             id="amountEuros"
-            name="amountEuros"
             type="number"
             min="0.01"
             step="0.01"
@@ -244,13 +243,12 @@
           >
         </label>
 
-        <p id="amountPreview" class="amount-preview" aria-live="polite"></p>
+        <p id="amountPreview" class="amount-preview"></p>
 
         <label for="reason">
           Motif du virement
           <textarea
             id="reason"
-            name="reason"
             maxlength="250"
             placeholder="Exemple : remboursement d'une activité scolaire"
             required
@@ -273,8 +271,6 @@
     </footer>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <script>
     (() => {
       'use strict';
@@ -284,7 +280,7 @@
 
       /*
        * Colle ici exactement la même clé publishable
-       * que celle déjà utilisée dans index.html.
+       * que celle déjà présente dans index.html.
        */
       const SUPABASE_PUBLISHABLE_KEY =
         'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
@@ -324,7 +320,7 @@
         currency: 'EUR'
       });
 
-      let supabaseClient = null;
+      let accessToken = null;
       let currentUser = null;
       let currentAccount = null;
 
@@ -344,9 +340,7 @@
       }
 
       function formatEurosFromCents(value) {
-        const cents = Number(value || 0);
-
-        return `${euros.format(cents / 100)} RP`;
+        return `${euros.format(Number(value || 0) / 100)} RP`;
       }
 
       function convertEurosToCents(value) {
@@ -364,6 +358,138 @@
         const cents = Math.round(number * 100);
 
         return cents > 0 ? cents : null;
+      }
+
+      function createIdempotencyKey() {
+        if (
+          window.crypto &&
+          typeof window.crypto.randomUUID === 'function'
+        ) {
+          return `${currentUser.id}-${window.crypto.randomUUID()}`;
+        }
+
+        return `${currentUser.id}-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}`;
+      }
+
+      function getHeaders(includeJson = false) {
+        const headers = {
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${accessToken}`
+        };
+
+        if (includeJson) {
+          headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
+      }
+
+      async function fetchJson(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: {
+            ...getHeaders(Boolean(options.body)),
+            ...(options.headers || {})
+          }
+        });
+
+        const text = await response.text();
+
+        let data = null;
+
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = text;
+        }
+
+        if (!response.ok) {
+          const error = new Error(
+            data?.message ||
+            data?.msg ||
+            data?.hint ||
+            data?.error ||
+            `HTTP_${response.status}`
+          );
+
+          error.code =
+            data?.code ||
+            data?.error_code ||
+            `HTTP_${response.status}`;
+
+          throw error;
+        }
+
+        return data;
+      }
+
+      function parseStoredSession(rawValue) {
+        if (!rawValue) {
+          return null;
+        }
+
+        try {
+          let parsed = JSON.parse(rawValue);
+
+          if (typeof parsed === 'string') {
+            parsed = JSON.parse(parsed);
+          }
+
+          if (parsed?.access_token) {
+            return parsed;
+          }
+
+          if (parsed?.currentSession?.access_token) {
+            return parsed.currentSession;
+          }
+        } catch {
+          return null;
+        }
+
+        return null;
+      }
+
+      function findStoredAccessToken() {
+        /*
+         * Supabase stocke normalement la session dans une clé
+         * ressemblant à sb-<project-ref>-auth-token.
+         */
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+
+          if (!key || !key.includes('auth-token')) {
+            continue;
+          }
+
+          const rawValue = localStorage.getItem(key);
+          const session = parseStoredSession(rawValue);
+
+          if (session?.access_token) {
+            return session.access_token;
+          }
+        }
+
+        /*
+         * Secours : lecture d'un éventuel access_token dans l'URL.
+         */
+        const hashParams = new URLSearchParams(
+          window.location.hash.replace(/^#/, '')
+        );
+
+        const hashToken =
+          hashParams.get('access_token');
+
+        if (hashToken) {
+          return hashToken;
+        }
+
+        const searchParams = new URLSearchParams(
+          window.location.search
+        );
+
+        return searchParams.get('access_token');
       }
 
       function renderAccount(account) {
@@ -414,30 +540,18 @@ $$
       }
 
       function updateAmountPreview() {
-        const cents = convertEurosToCents(amountInput.value);
+        const cents =
+          convertEurosToCents(amountInput.value);
 
         amountPreview.textContent = cents
           ? `Montant débité : ${formatEurosFromCents(cents)}`
           : '';
       }
 
-      function createIdempotencyKey() {
-        if (
-          window.crypto &&
-          typeof window.crypto.randomUUID === 'function'
-        ) {
-          return `${currentUser.id}-${window.crypto.randomUUID()}`;
-        }
-
-        return `${currentUser.id}-${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2)}`;
-      }
-
       function translateTransferError(error) {
         const message = String(error?.message || error || '');
 
-        const errors = {
+        const translations = {
           AUTHENTICATION_REQUIRED:
             'Votre session a expiré. Retournez au tableau de bord et reconnectez-vous.',
 
@@ -475,7 +589,7 @@ $$
             'Le compte du bénéficiaire n’est pas actif.'
         };
 
-        for (const [code, translation] of Object.entries(errors)) {
+        for (const [code, translation] of Object.entries(translations)) {
           if (message.includes(code)) {
             return translation;
           }
@@ -485,27 +599,15 @@ $$
           return 'Permission refusée par Supabase.';
         }
 
-        if (
-          message.includes('execute_rp_transfer') &&
-          message.includes('does not exist')
-        ) {
-          return 'La fonction de virement n’existe pas encore dans Supabase.';
+        if (message.includes('HTTP_401')) {
+          return 'La session Discord a expiré. Retournez au tableau de bord et reconnectez-vous.';
+        }
+
+        if (message.includes('HTTP_404')) {
+          return 'La ressource Supabase est introuvable.';
         }
 
         return 'Le virement n’a pas pu être effectué.';
-      }
-
-      function withTimeout(promise, milliseconds) {
-        return Promise.race([
-          promise,
-          new Promise((_, reject) => {
-            window.setTimeout(() => {
-              reject(
-                new Error('TIMEOUT_SESSION')
-              );
-            }, milliseconds);
-          })
-        ]);
       }
 
       async function loadSession() {
@@ -516,84 +618,51 @@ $$
           throw new Error('MISSING_SUPABASE_CONFIGURATION');
         }
 
-        if (
-          typeof window.supabase?.createClient !== 'function'
-        ) {
-          throw new Error('SUPABASE_LIBRARY_NOT_LOADED');
+        accessToken = findStoredAccessToken();
+
+        if (!accessToken) {
+          throw new Error('NO_ACTIVE_SESSION');
         }
 
-        /*
-         * Important :
-         * cette page ne traite pas le retour Discord.
-         * index.html s'en charge déjà.
-         * Cette page lit uniquement la session persistée.
-         */
-        supabaseClient = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_PUBLISHABLE_KEY,
-          {
-            auth: {
-              flowType: 'implicit',
-              persistSession: true,
-              autoRefreshToken: true,
-              detectSessionInUrl: false
-            }
-          }
+        currentUser = await fetchJson(
+          `${SUPABASE_URL}/auth/v1/user`
         );
 
-        const sessionResult = await withTimeout(
-          supabaseClient.auth.getSession(),
-          8000
-        );
-
-        if (sessionResult.error) {
-          throw sessionResult.error;
-        }
-
-        currentUser =
-          sessionResult.data?.session?.user || null;
-
-        if (!currentUser) {
+        if (!currentUser?.id) {
           throw new Error('NO_ACTIVE_SESSION');
         }
       }
 
       async function loadAccount() {
-        const result = await withTimeout(
-          supabaseClient
-            .from('accounts')
-            .select(`
-              id,
-              account_number,
-              iban_rp,
-              balance_cents,
-              status,
-              created_at
-            `)
-            .eq('owner_user_id', currentUser.id)
-            .eq('status', 'active')
-            .order('created_at', {
-              ascending: true
-            })
-            .limit(1)
-            .maybeSingle(),
-          8000
+        const params = new URLSearchParams({
+          select: [
+            'id',
+            'account_number',
+            'iban_rp',
+            'balance_cents',
+            'status',
+            'created_at'
+          ].join(','),
+          owner_user_id: `eq.${currentUser.id}`,
+          status: 'eq.active',
+          order: 'created_at.asc',
+          limit: '1'
+        });
+
+        const accounts = await fetchJson(
+          `${SUPABASE_URL}/rest/v1/accounts?${params.toString()}`
         );
 
-        if (result.error) {
-          throw result.error;
-        }
-
-        if (!result.data) {
+        if (!Array.isArray(accounts) || accounts.length === 0) {
           throw new Error('NO_ACTIVE_ACCOUNT');
         }
 
-        currentAccount = result.data;
+        currentAccount = accounts[0];
       }
 
       async function initializePage() {
         try {
-          showStatus('Chargement de la session…');
+          showStatus('Lecture de la session enregistrée…');
 
           await loadSession();
 
@@ -624,25 +693,9 @@ $$
             return;
           }
 
-          if (message.includes('SUPABASE_LIBRARY_NOT_LOADED')) {
-            showStatus(
-              'La bibliothèque Supabase n’a pas été chargée. Rechargez la page.',
-              'error'
-            );
-            return;
-          }
-
-          if (message.includes('TIMEOUT_SESSION')) {
-            showStatus(
-              'Supabase ne répond pas. Rechargez la page et vérifiez la session.',
-              'error'
-            );
-            return;
-          }
-
           if (message.includes('NO_ACTIVE_SESSION')) {
             showStatus(
-              'Aucune session active. Connectez-vous d’abord depuis le tableau de bord.',
+              'Aucune session active trouvée. Ouvre d’abord le tableau de bord, connecte-toi avec Discord, puis reviens ici.',
               'warning'
             );
             return;
@@ -656,16 +709,19 @@ $$
             return;
           }
 
-          if (message.includes('permission denied')) {
+          if (
+            message.includes('401') ||
+            message.includes('HTTP_401')
+          ) {
             showStatus(
-              'Supabase refuse la lecture de la table accounts. Vérifiez la policy de lecture.',
+              'La session Discord a expiré. Retourne au tableau de bord et reconnecte-toi.',
               'error'
             );
             return;
           }
 
           showStatus(
-            'Impossible de charger votre compte bancaire.',
+            `Impossible de charger le compte bancaire : ${message}`,
             'error'
           );
         }
@@ -674,7 +730,7 @@ $$
       async function submitTransfer(event) {
         event.preventDefault();
 
-        if (!supabaseClient || !currentUser || !currentAccount) {
+        if (!currentUser || !currentAccount) {
           showResult(
             'La session ou le compte émetteur n’est pas disponible.',
             'error'
@@ -742,82 +798,70 @@ $$
         submitButton.textContent = 'Virement en cours…';
 
         try {
-          const result = await withTimeout(
-            supabaseClient.rpc(
-              'execute_rp_transfer',
-              {
+          const result = await fetchJson(
+            `${SUPABASE_URL}/rest/v1/rpc/execute_rp_transfer`,
+            {
+              method: 'POST',
+              body: JSON.stringify({
                 p_source_account_id: currentAccount.id,
                 p_destination_iban: destinationIban,
                 p_amount_cents: amountCents,
                 p_reason: reason,
                 p_idempotency_key: createIdempotencyKey()
-              }
-            ),
-            15000
+              })
+            }
           );
 
-          if (result.error) {
-            throw result.error;
-          }
-
-          if (!result.data?.success) {
+          if (!result?.success) {
             throw new Error('TRANSFER_NOT_CONFIRMED');
           }
 
           showResult(
-            result.data.replayed
-              ? `Ce virement avait déjà été traité. Référence : ${result.data.reference}`
-              : `Virement effectué avec succès. Référence : ${result.data.reference}`,
+            result.replayed
+              ? `Ce virement avait déjà été traité. Référence : ${result.reference}`
+              : `Virement effectué avec succès. Référence : ${result.reference}`,
             'success'
           );
 
           transferForm.reset();
           amountPreview.textContent = '';
 
-          const refreshedAccount =
-            await supabaseClient
-              .from('accounts')
-              .select(`
-                id,
-                account_number,
-                iban_rp,
-                balance_cents,
-                status,
-                created_at
-              `)
-              .eq('id', currentAccount.id)
-              .maybeSingle();
-
-          if (
-            !refreshedAccount.error &&
-            refreshedAccount.data
-          ) {
-            currentAccount = refreshedAccount.data;
-            renderAccount(currentAccount);
-          }
+          await loadAccount();
+          renderAccount(currentAccount);
         } catch (error) {
           console.error('Erreur pendant le virement :', error);
 
-          if (
-            String(error?.message || '')
-              .includes('TIMEOUT_SESSION')
-          ) {
-            showResult(
-              'Supabase n’a pas répondu à temps. Le virement n’a pas été confirmé.',
-              'error'
-            );
-          } else {
-            showResult(
-              translateTransferError(error),
-              'error'
-            );
-          }
+          showResult(
+            translateTransferError(error),
+            'error'
+          );
         } finally {
           submitButton.disabled = false;
-          submitButton.textContent =
-            'Vérifier le virement';
+          submitButton.textContent = 'Vérifier le virement';
         }
       }
+
+      window.addEventListener('error', (event) => {
+        if (
+          event?.error ||
+          event?.message
+        ) {
+          showStatus(
+            `Erreur JavaScript : ${event.message || 'erreur inconnue'}`,
+            'error'
+          );
+        }
+      });
+
+      window.addEventListener(
+        'unhandledrejection',
+        (event) => {
+          showStatus(
+            `Erreur : ${event.reason?.message || event.reason || 'erreur inconnue'}`,
+            'error'
+          );
+        }
+      );
 
       amountInput.addEventListener(
         'input',
