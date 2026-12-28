@@ -73,6 +73,7 @@
       border-radius: .9rem;
       padding: 1rem;
       margin: 1rem 0;
+      line-height: 1.5;
     }
 
     .status.success {
@@ -172,24 +173,11 @@
       opacity: .6;
     }
 
-    .button-secondary {
-      display: inline-block;
-      margin-top: 1rem;
-      border: 1px solid #475569;
-      border-radius: .65rem;
-      padding: .75rem 1rem;
-      text-decoration: none;
-      color: #dbeafe;
-    }
-
-    .button-secondary:hover {
-      background: #1e293b;
-    }
-
     .amount-preview {
       color: #bbf7d0;
       font-weight: 700;
       min-height: 1.4rem;
+      margin: 0;
     }
 
     footer {
@@ -217,12 +205,11 @@
     </header>
 
     <p id="status" class="status" role="status">
-      Vérification de votre session…
+      Initialisation de la page…
     </p>
 
     <section id="accountSection" class="card hidden">
       <h2>Compte émetteur</h2>
-
       <div id="accountSummary" class="account-summary"></div>
     </section>
 
@@ -295,19 +282,42 @@
       const SUPABASE_URL =
         'https://aemmkfsyfwotfcnmurxw.supabase.co';
 
+      /*
+       * Colle ici exactement la même clé publishable
+       * que celle déjà utilisée dans index.html.
+       */
       const SUPABASE_PUBLISHABLE_KEY =
         'sb_publishable_BfZLQ4sLtn5mNAR7tQ68Mg_whMi27Me';
 
-      const statusElement = document.getElementById('status');
-      const accountSection = document.getElementById('accountSection');
-      const accountSummary = document.getElementById('accountSummary');
-      const transferSection = document.getElementById('transferSection');
-      const transferForm = document.getElementById('transferForm');
-      const amountInput = document.getElementById('amountEuros');
-      const amountPreview = document.getElementById('amountPreview');
-      const submitButton = document.getElementById('submitButton');
-      const resultSection = document.getElementById('resultSection');
-      const resultContent = document.getElementById('resultContent');
+      const statusElement =
+        document.getElementById('status');
+
+      const accountSection =
+        document.getElementById('accountSection');
+
+      const accountSummary =
+        document.getElementById('accountSummary');
+
+      const transferSection =
+        document.getElementById('transferSection');
+
+      const transferForm =
+        document.getElementById('transferForm');
+
+      const amountInput =
+        document.getElementById('amountEuros');
+
+      const amountPreview =
+        document.getElementById('amountPreview');
+
+      const submitButton =
+        document.getElementById('submitButton');
+
+      const resultSection =
+        document.getElementById('resultSection');
+
+      const resultContent =
+        document.getElementById('resultContent');
 
       const euros = new Intl.NumberFormat('fr-FR', {
         style: 'currency',
@@ -327,34 +337,58 @@
         }
       }
 
-      function formatEurosFromCents(value) {
-        return euros.format(Number(value || 0) / 100) + ' RP';
+      function showResult(message, type = 'success') {
+        resultSection.classList.remove('hidden');
+        resultContent.textContent = message;
+        resultContent.className = `status ${type}`;
       }
 
-      function formatDate(value) {
-        const date = new Date(value);
+      function formatEurosFromCents(value) {
+        const cents = Number(value || 0);
 
-        if (Number.isNaN(date.getTime())) {
-          return 'Date indisponible';
+        return `${euros.format(cents / 100)} RP`;
+      }
+
+      function convertEurosToCents(value) {
+        const normalized = String(value || '')
+          .trim()
+          .replace(/\s/g, '')
+          .replace(',', '.');
+
+        const number = Number(normalized);
+
+        if (!Number.isFinite(number) || number <= 0) {
+          return null;
         }
 
-        return new Intl.DateTimeFormat('fr-FR', {
-          dateStyle: 'medium',
-          timeStyle: 'short'
-        }).format(date);
+        const cents = Math.round(number * 100);
+
+        return cents > 0 ? cents : null;
       }
 
       function renderAccount(account) {
         accountSummary.replaceChildren();
 
         const values = [
-          ['Numéro de compte', account.account_number || 'Non disponible'],
-          ['IBAN RP', account.iban_rp || 'Non disponible'],
-          ['Solde disponible', formatEurosFromCents(account.balance_cents)],
 
 
 $$
-'Statut', account.status === 'active' ? 'Actif' : account.status
+'Numéro de compte',
+            account.account_number || 'Non disponible'
+          ],
+          [
+            'IBAN RP',
+            account.iban_rp || 'Non disponible'
+          ],
+          [
+            'Solde disponible',
+            formatEurosFromCents(account.balance_cents)
+          ],
+          [
+            'Statut',
+            account.status === 'active'
+              ? 'Actif'
+              : account.status
 $$
 
 
@@ -379,153 +413,154 @@ $$
         accountSection.classList.remove('hidden');
       }
 
-      function showResult(message, type = 'success') {
-        resultSection.classList.remove('hidden');
-        resultContent.className = `status ${type}`;
-        resultContent.textContent = message;
-      }
-
-      function convertEurosToCents(value) {
-        const normalized = String(value)
-          .trim()
-          .replace(/\s/g, '')
-          .replace(',', '.');
-
-        const number = Number(normalized);
-
-        if (!Number.isFinite(number) || number <= 0) {
-          return null;
-        }
-
-        const cents = Math.round(number * 100);
-
-        if (cents <= 0) {
-          return null;
-        }
-
-        return cents;
-      }
-
       function updateAmountPreview() {
         const cents = convertEurosToCents(amountInput.value);
 
-        if (!cents) {
-          amountPreview.textContent = '';
-          return;
+        amountPreview.textContent = cents
+          ? `Montant débité : ${formatEurosFromCents(cents)}`
+          : '';
+      }
+
+      function createIdempotencyKey() {
+        if (
+          window.crypto &&
+          typeof window.crypto.randomUUID === 'function'
+        ) {
+          return `${currentUser.id}-${window.crypto.randomUUID()}`;
         }
 
-        amountPreview.textContent =
-          `Montant débité : ${formatEurosFromCents(cents)}`;
+        return `${currentUser.id}-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2)}`;
       }
 
       function translateTransferError(error) {
         const message = String(error?.message || error || '');
 
-        const translations = {
+        const errors = {
           AUTHENTICATION_REQUIRED:
-            'Votre session a expiré. Reconnectez-vous.',
+            'Votre session a expiré. Retournez au tableau de bord et reconnectez-vous.',
+
           SOURCE_ACCOUNT_REQUIRED:
             'Le compte émetteur est obligatoire.',
+
           DESTINATION_IBAN_REQUIRED:
             'L’IBAN RP du bénéficiaire est obligatoire.',
+
           INVALID_AMOUNT:
             'Le montant doit être supérieur à 0.',
+
           INVALID_REASON:
             'Le motif doit contenir entre 1 et 250 caractères.',
+
           INVALID_IDEMPOTENCY_KEY:
             'La demande de virement est invalide.',
+
           SOURCE_ACCOUNT_NOT_FOUND_OR_FORBIDDEN:
             'Votre compte émetteur est introuvable ou inaccessible.',
+
           SOURCE_ACCOUNT_NOT_ACTIVE:
             'Votre compte émetteur n’est pas actif.',
+
           DESTINATION_ACCOUNT_NOT_FOUND:
             'Aucun compte actif ne correspond à cet IBAN RP.',
+
           SOURCE_AND_DESTINATION_MUST_DIFFER:
             'Vous ne pouvez pas effectuer un virement vers votre propre compte.',
+
           INSUFFICIENT_FUNDS:
             'Le solde disponible est insuffisant.',
+
           DESTINATION_ACCOUNT_NOT_ACTIVE:
             'Le compte du bénéficiaire n’est pas actif.'
         };
 
-        for (const [code, translation] of Object.entries(translations)) {
+        for (const [code, translation] of Object.entries(errors)) {
           if (message.includes(code)) {
             return translation;
           }
         }
 
-        if (message.includes('function') && message.includes('does not exist')) {
-          return 'La fonction de virement n’est pas encore disponible dans Supabase.';
-        }
-
         if (message.includes('permission denied')) {
-          return 'Permission refusée par Supabase. Vérifiez les droits et les policies.';
+          return 'Permission refusée par Supabase.';
         }
 
-        return 'Le virement n’a pas pu être effectué. Consultez la console Supabase.';
+        if (
+          message.includes('execute_rp_transfer') &&
+          message.includes('does not exist')
+        ) {
+          return 'La fonction de virement n’existe pas encore dans Supabase.';
+        }
+
+        return 'Le virement n’a pas pu être effectué.';
       }
 
-      async function loadSessionAndAccount() {
-        try {
-          if (
-            !SUPABASE_URL.startsWith('https://') ||
-            SUPABASE_PUBLISHABLE_KEY.startsWith('REMPLACE_')
-          ) {
-            showStatus(
-              'Renseignez la clé publishable existante dans virements.html.',
-              'error'
-            );
-            return;
-          }
+      function withTimeout(promise, milliseconds) {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => {
+            window.setTimeout(() => {
+              reject(
+                new Error('TIMEOUT_SESSION')
+              );
+            }, milliseconds);
+          })
+        ]);
+      }
 
-          if (typeof window.supabase?.createClient !== 'function') {
-            showStatus(
-              'La bibliothèque Supabase n’a pas pu être chargée.',
-              'error'
-            );
-            return;
-          }
+      async function loadSession() {
+        if (
+          !SUPABASE_URL.startsWith('https://') ||
+          SUPABASE_PUBLISHABLE_KEY.startsWith('REMPLACE_')
+        ) {
+          throw new Error('MISSING_SUPABASE_CONFIGURATION');
+        }
 
-          supabaseClient = window.supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_PUBLISHABLE_KEY,
-            {
-              auth: {
-                flowType: 'implicit',
-                persistSession: true,
-                autoRefreshToken: true,
-                detectSessionInUrl: true
-              }
+        if (
+          typeof window.supabase?.createClient !== 'function'
+        ) {
+          throw new Error('SUPABASE_LIBRARY_NOT_LOADED');
+        }
+
+        /*
+         * Important :
+         * cette page ne traite pas le retour Discord.
+         * index.html s'en charge déjà.
+         * Cette page lit uniquement la session persistée.
+         */
+        supabaseClient = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY,
+          {
+            auth: {
+              flowType: 'implicit',
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: false
             }
-          );
-
-          const {
-            data: sessionData,
-            error: sessionError
-          } = await supabaseClient.auth.getSession();
-
-          if (sessionError) {
-            showStatus(
-              'Impossible de lire la session. Retournez au tableau de bord.',
-              'error'
-            );
-            return;
           }
+        );
 
-          currentUser = sessionData.session?.user || null;
+        const sessionResult = await withTimeout(
+          supabaseClient.auth.getSession(),
+          8000
+        );
 
-          if (!currentUser) {
-            showStatus(
-              'Connectez-vous avec Discord depuis le tableau de bord.',
-              'warning'
-            );
-            return;
-          }
+        if (sessionResult.error) {
+          throw sessionResult.error;
+        }
 
-          const {
-            data: accounts,
-            error: accountsError
-          } = await supabaseClient
+        currentUser =
+          sessionResult.data?.session?.user || null;
+
+        if (!currentUser) {
+          throw new Error('NO_ACTIVE_SESSION');
+        }
+      }
+
+      async function loadAccount() {
+        const result = await withTimeout(
+          supabaseClient
             .from('accounts')
             .select(`
               id,
@@ -537,25 +572,35 @@ $$
             `)
             .eq('owner_user_id', currentUser.id)
             .eq('status', 'active')
-            .order('created_at', { ascending: true });
+            .order('created_at', {
+              ascending: true
+            })
+            .limit(1)
+            .maybeSingle(),
+          8000
+        );
 
-          if (accountsError) {
-            showStatus(
-              `Impossible de charger votre compte (${accountsError.code || 'ERREUR'}).`,
-              'error'
-            );
-            return;
-          }
+        if (result.error) {
+          throw result.error;
+        }
 
-          if (!accounts || accounts.length === 0) {
-            showStatus(
-              'Aucun compte bancaire RP actif n’a été trouvé.',
-              'warning'
-            );
-            return;
-          }
+        if (!result.data) {
+          throw new Error('NO_ACTIVE_ACCOUNT');
+        }
 
-          currentAccount = accounts[0];
+        currentAccount = result.data;
+      }
+
+      async function initializePage() {
+        try {
+          showStatus('Chargement de la session…');
+
+          await loadSession();
+
+          showStatus('Chargement du compte bancaire…');
+
+          await loadAccount();
+
           renderAccount(currentAccount);
 
           transferSection.classList.remove('hidden');
@@ -565,9 +610,62 @@ $$
             'success'
           );
         } catch (error) {
-          console.error(error);
+          console.error('Erreur virements RP :', error);
+
+          const message = String(
+            error?.message || error || ''
+          );
+
+          if (message.includes('MISSING_SUPABASE_CONFIGURATION')) {
+            showStatus(
+              'La clé publishable n’a pas été renseignée dans virements.html.',
+              'error'
+            );
+            return;
+          }
+
+          if (message.includes('SUPABASE_LIBRARY_NOT_LOADED')) {
+            showStatus(
+              'La bibliothèque Supabase n’a pas été chargée. Rechargez la page.',
+              'error'
+            );
+            return;
+          }
+
+          if (message.includes('TIMEOUT_SESSION')) {
+            showStatus(
+              'Supabase ne répond pas. Rechargez la page et vérifiez la session.',
+              'error'
+            );
+            return;
+          }
+
+          if (message.includes('NO_ACTIVE_SESSION')) {
+            showStatus(
+              'Aucune session active. Connectez-vous d’abord depuis le tableau de bord.',
+              'warning'
+            );
+            return;
+          }
+
+          if (message.includes('NO_ACTIVE_ACCOUNT')) {
+            showStatus(
+              'Aucun compte bancaire RP actif n’a été trouvé.',
+              'warning'
+            );
+            return;
+          }
+
+          if (message.includes('permission denied')) {
+            showStatus(
+              'Supabase refuse la lecture de la table accounts. Vérifiez la policy de lecture.',
+              'error'
+            );
+            return;
+          }
+
           showStatus(
-            'Une erreur a empêché le chargement de la page.',
+            'Impossible de charger votre compte bancaire.',
             'error'
           );
         }
@@ -585,10 +683,14 @@ $$
         }
 
         const destinationIban =
-          document.getElementById('destinationIban').value.trim();
+          document.getElementById('destinationIban')
+            .value
+            .trim();
 
         const reason =
-          document.getElementById('reason').value.trim();
+          document.getElementById('reason')
+            .value
+            .trim();
 
         const amountCents =
           convertEurosToCents(amountInput.value);
@@ -617,7 +719,10 @@ $$
           return;
         }
 
-        if (amountCents > Number(currentAccount.balance_cents)) {
+        if (
+          amountCents >
+          Number(currentAccount.balance_cents)
+        ) {
           showResult(
             'Le montant dépasse votre solde disponible.',
             'error'
@@ -625,100 +730,106 @@ $$
           return;
         }
 
-        const confirmation = window.confirm(
+        const confirmed = window.confirm(
           `Confirmer le virement de ${formatEurosFromCents(amountCents)} vers ${destinationIban} ?`
         );
 
-        if (!confirmation) {
+        if (!confirmed) {
           return;
         }
 
         submitButton.disabled = true;
         submitButton.textContent = 'Virement en cours…';
-        showResult('Vérification et exécution du virement…', '');
 
         try {
-          const idempotencyKey =
-            `${currentUser.id}-${crypto.randomUUID()}`;
-
-          const {
-            data,
-            error
-          } = await supabaseClient.rpc(
-            'execute_rp_transfer',
-            {
-              p_source_account_id: currentAccount.id,
-              p_destination_iban: destinationIban,
-              p_amount_cents: amountCents,
-              p_reason: reason,
-              p_idempotency_key: idempotencyKey
-            }
+          const result = await withTimeout(
+            supabaseClient.rpc(
+              'execute_rp_transfer',
+              {
+                p_source_account_id: currentAccount.id,
+                p_destination_iban: destinationIban,
+                p_amount_cents: amountCents,
+                p_reason: reason,
+                p_idempotency_key: createIdempotencyKey()
+              }
+            ),
+            15000
           );
 
-          if (error) {
-            console.error(error);
-            showResult(translateTransferError(error), 'error');
-            return;
+          if (result.error) {
+            throw result.error;
           }
 
-          if (!data?.success) {
-            showResult(
-              'Le virement n’a pas été confirmé par Supabase.',
-              'error'
-            );
-            return;
+          if (!result.data?.success) {
+            throw new Error('TRANSFER_NOT_CONFIRMED');
           }
 
           showResult(
-            data.replayed
-              ? `Ce virement avait déjà été traité. Référence : ${data.reference}`
-              : `Virement effectué avec succès. Référence : ${data.reference}`,
+            result.data.replayed
+              ? `Ce virement avait déjà été traité. Référence : ${result.data.reference}`
+              : `Virement effectué avec succès. Référence : ${result.data.reference}`,
             'success'
           );
 
           transferForm.reset();
           amountPreview.textContent = '';
 
-          const {
-            data: refreshedAccounts
-          } = await supabaseClient
-            .from('accounts')
-            .select(`
-              id,
-              account_number,
-              iban_rp,
-              balance_cents,
-              status,
-              created_at
-            `)
-            .eq('id', currentAccount.id)
-            .maybeSingle();
+          const refreshedAccount =
+            await supabaseClient
+              .from('accounts')
+              .select(`
+                id,
+                account_number,
+                iban_rp,
+                balance_cents,
+                status,
+                created_at
+              `)
+              .eq('id', currentAccount.id)
+              .maybeSingle();
 
-          if (refreshedAccounts) {
-            currentAccount = refreshedAccounts;
+          if (
+            !refreshedAccount.error &&
+            refreshedAccount.data
+          ) {
+            currentAccount = refreshedAccount.data;
             renderAccount(currentAccount);
           }
-
-          submitButton.textContent = 'Virement effectué';
         } catch (error) {
-          console.error(error);
-          showResult(
-            translateTransferError(error),
-            'error'
-          );
+          console.error('Erreur pendant le virement :', error);
+
+          if (
+            String(error?.message || '')
+              .includes('TIMEOUT_SESSION')
+          ) {
+            showResult(
+              'Supabase n’a pas répondu à temps. Le virement n’a pas été confirmé.',
+              'error'
+            );
+          } else {
+            showResult(
+              translateTransferError(error),
+              'error'
+            );
+          }
         } finally {
           submitButton.disabled = false;
-
-          if (submitButton.textContent === 'Virement en cours…') {
-            submitButton.textContent = 'Vérifier le virement';
-          }
+          submitButton.textContent =
+            'Vérifier le virement';
         }
       }
 
-      amountInput.addEventListener('input', updateAmountPreview);
-      transferForm.addEventListener('submit', submitTransfer);
+      amountInput.addEventListener(
+        'input',
+        updateAmountPreview
+      );
 
-      void loadSessionAndAccount();
+      transferForm.addEventListener(
+        'submit',
+        submitTransfer
+      );
+
+      void initializePage();
     })();
   </script>
 </body>
